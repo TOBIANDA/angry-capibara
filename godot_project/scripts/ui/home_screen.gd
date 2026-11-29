@@ -13,17 +13,6 @@ const SETTINGS_PAGE_PATH := "res://scenes/ui/settings_page.tscn"
 const GUIDE_PAGE_PATH := "res://scenes/ui/guide_page.tscn"
 const BASE_SIZE := Vector2(1280.0, 720.0)
 
-# Data dialog 7 karakter kapibara (bisa diklik langsung di layar atau tekan tombol 1-7)
-const CAPY_DIALOGS := [
-	{ "name": "Chill Capi (MC)", "role": "Pemimpin Pemarah - Gelombang Zen", "quote": "\"Sentuh jeruk Yuzu lagi... HABIS KALIAN!\"" },
-	{ "name": "Yuzu Bomb", "role": "Sumbu Pendek - Ledakan Api Yuzu", "quote": "\"Hoaam... jangan bangunin pas sumbu udah nyala!\"" },
-	{ "name": "Heavy Onsen Capi", "role": "Titan Sumo - Penghancur Batu & Baja", "quote": "\"Hmph! Satu benturan, rata semua.\"" },
-	{ "name": "Seed-Blaster Capi", "role": "Penembak Sinis - Tembakan Biji Kembar", "quote": "\"Target segede itu masa meleset?\"" },
-	{ "name": "Bambu-Katana Capi", "role": "Ronin Serius - Tebasan & Pantul Laser", "quote": "\"Satu tebasan, seluruh benteng tumbang.\"" },
-	{ "name": "Dash Capi", "role": "Sprinter Hiperaktif - Turbo Seruduk", "quote": "\"WUUUSSSHH!! Ketinggalan semua nih!\"" },
-	{ "name": "Trio Mini-Capi", "role": "Trio Usil - Pecah 3 di Udara", "quote": "\"Hehe! Satu aja udah pusing, apalagi bertiga!\"" }
-]
-
 # 3 grup sprite 2D transparan yang telah di-harmonisasi Master Anti-Slop LUT di Visual Studio C++
 const LAYERED_GROUPS := [
 	# 0. Dash Capi melesat di langit kanan atas (di atas gerbang Torii!)
@@ -92,10 +81,6 @@ var bottom_dock: HBoxContainer
 var top_left_bar: HBoxContainer
 var top_star_wrap: Control
 var audio_btn: Button
-var speech_bubble: PanelContainer
-var speech_name: Label
-var speech_quote: Label
-var speech_timer: float = 0.0
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -220,7 +205,7 @@ func _spawn_group(idx: int) -> void:
 		tr.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tr.gui_input.connect(func(ev: InputEvent):
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-				_trigger_dialog_and_hop(dlg_idx, g_idx)
+				_trigger_capy_hop(dlg_idx, g_idx)
 		)
 		tr.mouse_entered.connect(func():
 			if g_idx < groups.size():
@@ -250,7 +235,7 @@ func _spawn_group(idx: int) -> void:
 			btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			btn.gui_input.connect(func(ev: InputEvent):
 				if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-					_trigger_dialog_and_hop(d_id, g_idx)
+					_trigger_capy_hop(d_id, g_idx)
 			)
 			tr.add_child(btn)
 
@@ -417,35 +402,6 @@ func _setup_arcade_ui() -> void:
 	btn_help.pressed.connect(_open_guide_page)
 	bottom_dock.add_child(btn_help)
 
-	# Speech Bubble using Carved Wood Parchment Modal Style
-	speech_bubble = PanelContainer.new()
-	speech_bubble.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	speech_bubble.offset_left = 24
-	speech_bubble.offset_right = 396
-	speech_bubble.offset_top = -188
-	speech_bubble.offset_bottom = -92
-	speech_bubble.visible = false
-	var sb_style := CraftUI.make_modal_panel_style(32.0, 22.0)
-	speech_bubble.add_theme_stylebox_override("panel", sb_style)
-	ui_root.add_child(speech_bubble)
-
-	var sb_vb := VBoxContainer.new()
-	sb_vb.add_theme_constant_override("separation", 2)
-	speech_bubble.add_child(sb_vb)
-
-	speech_name = Label.new()
-	speech_name.add_theme_font_override("font", CraftUI.display_font())
-	speech_name.add_theme_font_size_override("font_size", 14)
-	speech_name.add_theme_color_override("font_color", Color(0.75, 0.19, 0.11))
-	sb_vb.add_child(speech_name)
-
-	speech_quote = Label.new()
-	speech_quote.add_theme_font_override("font", CraftUI.body_font())
-	speech_quote.add_theme_font_size_override("font_size", 13)
-	speech_quote.add_theme_color_override("font_color", CraftUI.INK)
-	speech_quote.autowrap_mode = TextServer.AUTOWRAP_WORD
-	sb_vb.add_child(speech_quote)
-
 func _process(delta: float) -> void:
 	elapsed_time += delta
 	smooth_parallax = smooth_parallax.lerp(mouse_parallax, minf(delta * 5.5, 1.0))
@@ -502,11 +458,6 @@ func _process(delta: float) -> void:
 		var pulse := 1.0 + sin(elapsed_time * 4.0) * 0.030
 		play_button.pivot_offset = play_button.size * 0.5
 		play_button.scale = Vector2(pulse, pulse)
-
-	if speech_timer > 0.0:
-		speech_timer -= delta
-		if speech_timer <= 0.0 and speech_bubble:
-			speech_bubble.visible = false
 
 	# 5. Animasi parallax + squash-and-stretch 3 grup kapibara 2D
 	for i in groups.size():
@@ -570,16 +521,18 @@ func _toggle_mute() -> void:
 		if ic:
 			ic.texture = CraftUI.tex("icon_speaker_off" if muted else "icon_speaker_on")
 
-func _trigger_dialog_and_hop(dialog_idx: int, group_idx: int) -> void:
+func _trigger_capy_hop(capy_idx: int, group_idx: int) -> void:
 	if group_idx >= 0 and group_idx < groups.size():
 		groups[group_idx]["hop_t"] = 1.0
-	if dialog_idx < 0 or dialog_idx >= CAPY_DIALOGS.size():
-		return
-	var d: Dictionary = CAPY_DIALOGS[dialog_idx]
-	speech_name.text = "%s  —  %s" % [d["name"], d["role"]]
-	speech_quote.text = d["quote"]
-	speech_bubble.visible = true
-	speech_timer = 3.8
+	match capy_idx:
+		0: SoundManager.play_sfx("skill_zen", 1.0, -4.0, 0.04)
+		1: SoundManager.play_sfx("star_pop", 0.92, -4.0, 0.05)
+		2: SoundManager.play_sfx("bounce_pad", 0.82, -3.0, 0.04)
+		3: SoundManager.play_sfx("launch", 1.18, -5.0, 0.05)
+		4: SoundManager.play_sfx("skill_dash", 1.22, -4.5, 0.05)
+		5: SoundManager.play_sfx("skill_dash", 1.0, -4.0, 0.05)
+		6: SoundManager.play_sfx("skill_split", 1.05, -4.0, 0.05)
+		_: SoundManager.play_sfx("bounce_pad", 1.0, -4.0, 0.05)
 
 func _go_to_tester() -> void:
 	SceneLoader.quick_transition_to(WORLD_SELECT_MAP_PATH)
@@ -603,6 +556,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				g_idx = 0
 			elif d_idx == 6:
 				g_idx = 1
-			_trigger_dialog_and_hop(d_idx, g_idx)
+			_trigger_capy_hop(d_idx, g_idx)
 		elif event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
 			_go_to_tester()
