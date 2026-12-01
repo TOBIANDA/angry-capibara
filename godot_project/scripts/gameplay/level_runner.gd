@@ -1,19 +1,29 @@
 extends Node3D
 
-# World 1 Gameplay Engine (Data-Driven LevelRunner) — Angry Capibara
-# Memuat 20 Sub-Level JSON (data/levels/w1/1-1.json .. 1-20.json) dengan gaya visual
-# Anti-Slop 2.5D Lineless Painterly (DESIGN.md + rovio_25d.gdshader), 3 Kapibara World 1
-# (Chill, Dash, Trio Mini + Triple Split nyata), 4 material (Bambu, Kayu, Es/Kaca, Tong Yuzu TNT),
-# 2 musuh (Croc Minion & Mini-Boss Mahkota 1-20), sistem skor + Yuzu Combo + 1-3 Bintang lokal!
-
 enum CameraView { SIDE_25D = 0, ANGLED_25D = 1, BEHIND_3D = 2 }
 
 const WORLD1_SELECT_SCENE := "res://scenes/ui/world1_select.tscn"
 const HOME_SCENE := "res://scenes/ui/home_screen.tscn"
+@export var bg_volcano_texture: Texture2D # Will be assigned or loaded dynamically
+var w4_bg_sprite: Sprite3D # To keep track of the background plane
 
 const GRAVITY := 18.0
 const MAX_PULL_DIST := 3.20
 const LAUNCH_POWER := 13.0
+
+var sun: DirectionalLight3D
+var rim_sun: DirectionalLight3D
+var world_env_node: WorldEnvironment
+var ground_body: StaticBody3D
+var ground_mesh: MeshInstance3D
+var lane_mesh: MeshInstance3D
+
+var tex_snow: Texture2D
+var w1_scenery_root: Node3D
+var w3_scenery_root: Node3D
+var w4_scenery_root: Node3D
+var w4_lava_floor: MeshInstance3D
+var w4_embers: Array[Dictionary] = []
 
 const CAPY_SPECS := {
 	"chill": {
@@ -48,14 +58,60 @@ const CAPY_SPECS := {
 		"radius": 0.25,
 		"skill_short": "TRIPLE SPLIT 3x",
 		"skill_desc": "Triple Split 3x (2.0x ke Es/Kaca)"
+	},
+	"yuzu_bomb": {
+		"name": "Yuzu Bomb",
+		"mesh": "res://assets/generated/models/anime_capy_yuzu_bomb.obj",
+		"portrait": "res://assets/generated/home2d/char_02_yuzu_bomb.png",
+		"wood": "wood_sq_amber",
+		"accent": Color(1.0, 0.65, 0.20),
+		"mass": 2.4,
+		"radius": 0.38,
+		"skill_short": "LEDAKAN API YUZU",
+		"skill_desc": "Ledakan Api Yuzu (menghancurkan batu & baja)"
+	},
+	"seed_blast": {
+		"name": "Seed-Blaster Capi",
+		"mesh": "res://assets/generated/models/anime_capy_seed_blaster.obj",
+		"portrait": "res://assets/generated/home2d/char_03_seed_blaster.png",
+		"wood": "wood_sq_amber",
+		"accent": Color(0.98, 0.78, 0.30),
+		"mass": 1.7,
+		"radius": 0.35,
+		"skill_short": "TEMBAKAN BIJI KEMBAR",
+		"skill_desc": "Tembakan Biji Kembar ke target"
+	},
+	"katana": {
+		"name": "Bambu-Katana Capi",
+		"mesh": "res://assets/generated/models/anime_capy_katana.obj",
+		"portrait": "res://assets/generated/home2d/char_04_katana.png",
+		"wood": "wood_sq_bamboo",
+		"accent": Color(0.65, 0.95, 0.55),
+		"mass": 1.9,
+		"radius": 0.35,
+		"skill_short": "TEBASAN SABER",
+		"skill_desc": "Tebasan Saber (menebas pilar kayu & bambu)"
+	},
+	"heavy": {
+		"name": "Heavy Onsen Capi",
+		"mesh": "res://assets/generated/models/anime_capy_heavy_onsen.obj",
+		"portrait": "res://assets/generated/home2d/char_05_heavy_onsen.png",
+		"wood": "wood_sq_vermilion",
+		"accent": Color(0.95, 0.32, 0.36),
+		"mass": 4.2,
+		"radius": 0.48,
+		"skill_short": "BENTURAN SUMO",
+		"skill_desc": "Benturan Sumo super berat"
 	}
 }
 
 const MAT_SPECS := {
 	"bamboo":      { "hp": 30.0,  "mass": 0.85, "thresh": 2.4, "score": 300 },
 	"ice":         { "hp": 38.0,  "mass": 1.00, "thresh": 1.9, "score": 500 },
+	"icicle":      { "hp": 85.0,  "mass": 5.20, "thresh": 2.2, "score": 1000 },
+	"snow":        { "hp": 22.0,  "mass": 1.10, "thresh": 1.2, "score": 300 },
 	"wood":        { "hp": 72.0,  "mass": 1.50, "thresh": 3.6, "score": 600 },
-	"stone":       { "hp": 135.0, "mass": 2.65, "thresh": 4.4, "score": 900 },
+	"stone":       { "hp": 100.0, "mass": 2.65, "thresh": 4.4, "score": 900 },
 	"tnt":         { "hp": 20.0,  "mass": 1.20, "thresh": 2.5, "score": 1500 },
 	"boulder":     { "hp": 220.0, "mass": 3.40, "thresh": 6.5, "score": 1200 },
 	"yuzu_basket": { "hp": 12.0,  "mass": 0.45, "thresh": 0.9, "score": 1500 }
@@ -65,7 +121,6 @@ var current_stage_id: String = "1-1"
 var stage_data: Dictionary = {}
 var current_view: int = CameraView.SIDE_25D
 
-# Dynamic per-stage slingshot & panorama camera bounds
 var sling_x: float = -10.0
 var sling_base_y: float = 0.0
 var launch_x: float = -10.0
@@ -74,8 +129,8 @@ var stage_min_x: float = -11.5
 var stage_max_x: float = 13.0
 var stage_max_y: float = 6.5
 
-# Cached resources
 var shader_rovio: Shader
+var ground_moss_mat: ShaderMaterial
 var tex_wood: Texture2D
 var tex_bamboo: Texture2D
 var tex_stone: Texture2D
@@ -85,9 +140,7 @@ var mesh_croco: Mesh
 var mesh_slingshot: Mesh
 var capy_meshes: Dictionary = {}
 
-# Scene roots
 var cam: Camera3D
-var sun: DirectionalLight3D
 var arena_root: Node3D
 var queue_visual_root: Node3D
 var slingshot_visual: Node3D
@@ -98,7 +151,6 @@ var sun_rays_node: Node3D
 var steam_puffs: Array[Dictionary] = []
 var bg_leaves: Array[Dictionary] = []
 
-# Runtime gameplay state
 var capy_queue: Array[String] = []
 var active_capy: RigidBody3D = null
 var active_capy_type: String = "chill"
@@ -130,7 +182,6 @@ var pending_defeat: bool = false
 var floating_texts: Array[Dictionary] = []
 var shake_trauma: float = 0.0
 
-# Camera orbit & pan state
 var orbit_active: bool = false
 var custom_orbit_active: bool = false
 var orbit_yaw: float = 0.35
@@ -140,7 +191,8 @@ var cam_pan_x: float = 0.0
 var cam_pan_target_x: float = 0.0
 var snap_camera: bool = true
 
-# HUD & Overlays (Bamboo Woodblock Arcade UX + 3D-Projected Diegetic Cues)
+@export var small_rock_scene: PackedScene # Optional: RigidBody3D rock scene. If empty, a procedural rock is used.
+
 class DiegeticOverlay extends Control:
 	var runner: Node = null
 
@@ -151,7 +203,6 @@ class DiegeticOverlay extends Control:
 		var f_disp: Font = CraftUI.display_font()
 		var ink: Color = CraftUI.INK
 
-		# 1. Diegetic Slingshot Pull + Zen Bump Arc Cue on Stage 1-1 before first aim/shot
 		if runner.current_stage_id == "1-1" and not runner.shot_fired and not runner.is_aiming and is_instance_valid(runner.active_capy):
 			var p_start := Vector3(runner.sling_x + 0.35, runner.sling_base_y + 2.0, 0.0)
 			var p_apex := Vector3(runner.sling_x + 6.4, runner.sling_base_y + 3.6, 0.0)
@@ -166,7 +217,6 @@ class DiegeticOverlay extends Control:
 					var u := 1.0 - t
 					var pt: Vector2 = u * u * s2 + 2.0 * u * t * c2 + t * t * a2
 					draw_circle(pt, 3.2, Color(1.0, 0.99, 0.94, 0.78))
-				# Pull-back arrow beside slingshot
 				var pull_tip := s2 + Vector2(-48, 22)
 				var pull_base := s2 + Vector2(-12, 6)
 				draw_line(pull_base, pull_tip, Color(1.0, 0.90, 0.35, 0.92), 4.0, true)
@@ -175,7 +225,6 @@ class DiegeticOverlay extends Control:
 					pull_tip + Vector2(10, -6),
 					pull_tip + Vector2(11, 7)
 				]), Color(1.0, 0.90, 0.35, 0.95))
-				# Zen Bump Sky Prompt at arc apex
 				draw_circle(a2, 10.0, ink)
 				draw_circle(a2, 7.5, Color(1.0, 0.90, 0.35, 0.96))
 				draw_colored_polygon(PackedVector2Array([
@@ -184,7 +233,6 @@ class DiegeticOverlay extends Control:
 				draw_string_outline(f_disp, a2 + Vector2(-76, -16), "SPASI = ZEN BUMP!", HORIZONTAL_ALIGNMENT_CENTER, 152, 14, 5, ink)
 				draw_string(f_disp, a2 + Vector2(-76, -16), "SPASI = ZEN BUMP!", HORIZONTAL_ALIGNMENT_CENTER, 152, 14, Color(1.0, 0.99, 0.96))
 
-		# 2. Diegetic Boss & TNT Markers
 		for e in runner.enemies:
 			if bool(e["dead"]):
 				continue
@@ -224,7 +272,6 @@ class DiegeticOverlay extends Control:
 					draw_string_outline(f_disp, sp_t + Vector2(-34, -15), "TNT!", HORIZONTAL_ALIGNMENT_CENTER, 68, 12, 4, ink)
 					draw_string(f_disp, sp_t + Vector2(-34, -15), "TNT!", HORIZONTAL_ALIGNMENT_CENTER, 68, 12, Color(1.0, 0.48, 0.28))
 
-		# 3. Floating Score & Combo Popups (Gameplay Juice)
 		for ft in runner.floating_texts:
 			var wp: Vector3 = ft["pos"]
 			if cam_3d.is_position_behind(wp):
@@ -276,7 +323,6 @@ var result_body: Label
 var btn_retry: Button
 var btn_next_stage: Button
 
-# In-Game Pause Menu state & controls
 var is_paused: bool = false
 var pause_layer: CanvasLayer
 var pause_overlay: ColorRect
@@ -288,7 +334,6 @@ var pause_vol_pct: Label
 var pause_btn_mute: Button
 var pause_btn_disp: Button
 
-# CLI flags for capture & automated 20-stage stability validation
 var capture_stage_path: String = ""
 var capture_croco_path: String = ""
 var capture_pause_path: String = ""
@@ -301,6 +346,7 @@ var validate_failed: Array[String] = []
 
 func _ready() -> void:
 	current_stage_id = SaveManager.selected_stage_id
+	tex_snow = load("res://assets/generated/textures/tex_snow.bmp")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--stage="):
 			current_stage_id = arg.substr(8)
@@ -325,11 +371,17 @@ func _ready() -> void:
 	mesh_croco = load("res://assets/generated/models/enemy_croco_minion.obj")
 	mesh_slingshot = load("res://assets/generated/models/prop_slingshot_bamboo.obj")
 	for cid in CAPY_SPECS.keys():
-		capy_meshes[cid] = load(CAPY_SPECS[cid]["mesh"])
+		var m_path := str(CAPY_SPECS[cid]["mesh"])
+		if ResourceLoader.exists(m_path):
+			capy_meshes[cid] = load(m_path)
+		else:
+			capy_meshes[cid] = load(CAPY_SPECS["chill"]["mesh"])
 
 	_setup_environment()
 	_setup_ground()
 	_setup_world1_scenery()
+	_setup_world3_scenery()
+	_setup_world4_scenery()
 	_setup_slingshot()
 	_setup_trajectory_dots()
 	_setup_hud()
@@ -347,7 +399,6 @@ func _setup_environment() -> void:
 	var env := Environment.new()
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	# Palet Woodblock/Ghibli Anti-Slop (DESIGN.md — serasi 100% dengan Home & World 1 Select!)
 	sky_mat.sky_top_color = Color(0.22, 0.52, 0.72)
 	sky_mat.sky_horizon_color = Color(0.95, 0.90, 0.76)
 	sky_mat.ground_bottom_color = Color(0.24, 0.39, 0.28)
@@ -366,9 +417,9 @@ func _setup_environment() -> void:
 	env.glow_bloom = 0.08
 	env.glow_hdr_threshold = 1.18
 
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
+	world_env_node = WorldEnvironment.new()
+	world_env_node.environment = env
+	add_child(world_env_node)
 
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-32.0, 28.0, 0.0)
@@ -377,7 +428,7 @@ func _setup_environment() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	var rim_sun := DirectionalLight3D.new()
+	rim_sun = DirectionalLight3D.new()
 	rim_sun.rotation_degrees = Vector3(-16.0, -152.0, 0.0)
 	rim_sun.light_energy = 0.28
 	rim_sun.light_color = Color(0.98, 0.92, 0.76)
@@ -433,24 +484,25 @@ func _apply_rovio_model_materials(mi: MeshInstance3D, tint_mult: Color = Color.W
 		mi.set_surface_override_material(s_idx, mat)
 
 func _setup_ground() -> void:
-	var ground := StaticBody3D.new()
-	ground.set_meta("kind", "ground")
+	ground_body = StaticBody3D.new()
+	ground_body.set_meta("kind", "ground")
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(84.0, 2.0, 16.0)
 	col.shape = shape
-	ground.position = Vector3(2.0, -1.0, 0.0)
-	ground.add_child(col)
+	ground_body.position = Vector3(2.0, -1.0, 0.0)
+	ground_body.add_child(col)
 
-	var moss_top := MeshInstance3D.new()
+	ground_mesh = MeshInstance3D.new()
 	var mt := BoxMesh.new()
 	mt.size = Vector3(76.0, 0.42, 12.0)
-	moss_top.mesh = mt
-	moss_top.position = Vector3(0.0, 0.79, 0.0)
+	ground_mesh.mesh = mt
+	ground_mesh.position = Vector3(0.0, 0.79, 0.0)
 	var moss_mat := _make_rovio_mat(tex_moss, Color(0.68, 0.80, 0.56), Vector2(10.0, 1.8), 0.10, 0.05)
 	moss_mat.set_shader_parameter("shadow_tint", Vector3(0.36, 0.46, 0.38))
-	moss_top.material_override = moss_mat
-	ground.add_child(moss_top)
+	ground_moss_mat = moss_mat
+	ground_mesh.material_override = moss_mat
+	ground_body.add_child(ground_mesh)
 
 	var cliff := MeshInstance3D.new()
 	var cm := BoxMesh.new()
@@ -458,25 +510,24 @@ func _setup_ground() -> void:
 	cliff.mesh = cm
 	cliff.position = Vector3(0.0, -1.30, 0.0)
 	cliff.material_override = _make_rovio_mat(tex_cliff, Color(0.68, 0.62, 0.56), Vector2(12.0, 1.2), 0.06, 0.04)
-	ground.add_child(cliff)
-	add_child(ground)
+	ground_body.add_child(cliff)
+	add_child(ground_body)
 
-	# Jalan setapak pasir hangat sepanjang arena luas di Z=0 (-28..+32)
-	var lane := MeshInstance3D.new()
+	lane_mesh = MeshInstance3D.new()
 	var lm := BoxMesh.new()
 	lm.size = Vector3(60.0, 0.025, 0.46)
-	lane.mesh = lm
-	lane.position = Vector3(2.0, 0.015, 0.0)
+	lane_mesh.mesh = lm
+	lane_mesh.position = Vector3(2.0, 0.015, 0.0)
 	var lane_mat := _make_rovio_mat(null, Color(0.56, 0.50, 0.38), Vector2.ONE, 0.0, 0.02)
 	lane_mat.set_shader_parameter("shadow_tint", Vector3(0.42, 0.38, 0.30))
-	lane.material_override = lane_mat
-	add_child(lane)
+	lane_mesh.material_override = lane_mat
+	add_child(lane_mesh)
 
 func _setup_world1_scenery() -> void:
 	var scenery := Node3D.new()
+	w1_scenery_root = scenery
 	add_child(scenery)
 
-	# 1. Matahari washi-emas + sinar woodblock
 	sun_rays_node = Node3D.new()
 	sun_rays_node.position = Vector3(1.5, 4.8, -22.0)
 	scenery.add_child(sun_rays_node)
@@ -511,7 +562,6 @@ func _setup_world1_scenery() -> void:
 		ray.position = Vector3(-sin(ang), cos(ang), -0.4) * 9.0
 		sun_rays_node.add_child(ray)
 
-	# 2. Pegunungan bambu berkabut (palet woodblock-pine DESIGN.md)
 	var hill_mesh: Mesh = load("res://assets/generated/models/home_stage_hill.obj")
 	for ml in [
 		[Vector3(-18.0, -1.5, -14.5), Vector3(2.8, 4.0, 1.6), Color(0.36, 0.54, 0.44)],
@@ -529,7 +579,6 @@ func _setup_world1_scenery() -> void:
 		m.material_override = mmat
 		scenery.add_child(m)
 
-	# 3. Rumah Onsen Kayu Jepang + Gerbang Torii + Kolam Onsen + Rumpun Bambu (VS C++)
 	var onsen := MeshInstance3D.new()
 	onsen.mesh = load("res://assets/generated/models/prop_onsen_house.obj")
 	onsen.position = Vector3(-5.8, -0.35, -8.6)
@@ -611,6 +660,204 @@ func _setup_world1_scenery() -> void:
 		scenery.add_child(lf)
 		bg_leaves.append({ "node": lf, "base": st, "phase": float(i) * 1.1 })
 
+func _setup_world3_scenery() -> void:
+	w3_scenery_root = Node3D.new()
+	w3_scenery_root.visible = false
+	add_child(w3_scenery_root)
+
+	var bg_path := "res://assets/generated/home2d/bg_world3_snow.png"
+	if ResourceLoader.exists(bg_path):
+		var bg_tex: Texture2D = load(bg_path)
+		if bg_tex:
+			var bg_quad := MeshInstance3D.new()
+			var qm := QuadMesh.new()
+			qm.size = Vector2(96.0, 52.0)
+			bg_quad.mesh = qm
+			bg_quad.position = Vector3(1.5, 9.5, -24.0)
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.albedo_texture = bg_tex
+			bg_quad.material_override = mat
+			w3_scenery_root.add_child(bg_quad)
+
+	var mtn_mesh: Mesh = load("res://assets/generated/models/prop_snow_mountain.obj")
+	for m_cfg in [
+		[Vector3(-16.5, -0.4, -17.0), Vector3(1.5, 1.5, 1.2)],
+		[Vector3( -2.0, -0.6, -21.0), Vector3(2.1, 1.9, 1.4)],
+		[Vector3( 14.5, -0.4, -18.0), Vector3(1.7, 1.6, 1.2)]
+	]:
+		var mtn := MeshInstance3D.new()
+		mtn.mesh = mtn_mesh
+		mtn.position = m_cfg[0]
+		mtn.scale = m_cfg[1]
+		_apply_rovio_model_materials(mtn)
+		w3_scenery_root.add_child(mtn)
+
+	var igloo := MeshInstance3D.new()
+	igloo.mesh = load("res://assets/generated/models/prop_igloo.obj")
+	igloo.position = Vector3(-7.2, -0.05, -7.8)
+	igloo.rotation_degrees = Vector3(0.0, -28.0, 0.0)
+	igloo.scale = Vector3.ONE * 1.45
+	_apply_rovio_model_materials(igloo)
+	w3_scenery_root.add_child(igloo)
+
+	var stag_mesh: Mesh = load("res://assets/generated/models/prop_stalagmite.obj")
+	for s_cfg in [
+		[Vector3(-19.0, -0.1, -5.5), 1.6],
+		[Vector3( -1.5, -0.1, -6.8), 1.2],
+		[Vector3( 15.8, -0.1, -5.8), 1.8]
+	]:
+		var stag := MeshInstance3D.new()
+		stag.mesh = stag_mesh
+		stag.position = s_cfg[0]
+		stag.scale = Vector3.ONE * float(s_cfg[1])
+		_apply_rovio_model_materials(stag)
+		w3_scenery_root.add_child(stag)
+
+	var ic_mesh: Mesh = load("res://assets/generated/models/prop_icicle_cluster.obj")
+	for ix in [-14.0, -4.0, 6.0, 15.0]:
+		var ic := MeshInstance3D.new()
+		ic.mesh = ic_mesh
+		ic.position = Vector3(float(ix), 10.2, -6.5)
+		ic.scale = Vector3.ONE * 1.6
+		_apply_rovio_model_materials(ic)
+		w3_scenery_root.add_child(ic)
+
+func _setup_world4_scenery() -> void:
+	w4_scenery_root = Node3D.new()
+	w4_scenery_root.visible = false
+	add_child(w4_scenery_root)
+	
+	# Position and generate the giant immersive background backplane
+	var bg_sprite := Sprite3D.new()
+	bg_sprite.name = "VolcanoBackground"
+	bg_sprite.shaded = false # Keep it vibrant and unlit by ambient scene shadows
+	bg_sprite.alpha_cut = Sprite3D.ALPHA_CUT_DISABLED
+	
+	# Load the image texture dynamically
+	if bg_volcano_texture == null:
+		bg_volcano_texture = load("res://assets/generated/home2d/bg_world4_volcano.png")
+	
+	if bg_volcano_texture:
+		bg_sprite.texture = bg_volcano_texture
+	
+	# Match the pixel metrics & aspect ratio exactly to visual scale 
+	# Place it directly behind gameplay assets (around Z: -22 to -24)
+	bg_sprite.position = Vector3(2.0, 13.5, -23.5)
+	
+	# Scale proportionally so it fills the screen in all standard camera modes
+	bg_sprite.scale = Vector3(5.1, 4.3, 1.0) 
+	
+	w4_bg_sprite = bg_sprite
+	w4_scenery_root.add_child(bg_sprite)
+
+	# Full-width crimson-obsidian cavern backdrop so there are zero empty gaps in any camera view
+	var back_wall := MeshInstance3D.new()
+	var bwm := BoxMesh.new()
+	bwm.size = Vector3(140.0, 58.0, 0.5)
+	back_wall.mesh = bwm
+	back_wall.position = Vector3(2.0, 13.0, -25.0)
+	var bw_mat := StandardMaterial3D.new()
+	bw_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bw_mat.albedo_color = Color(0.24, 0.04, 0.05)
+	back_wall.material_override = bw_mat
+	w4_scenery_root.add_child(back_wall)
+
+	# Glowing magma abyss below the floating islands
+	w4_lava_floor = MeshInstance3D.new()
+	var lm := BoxMesh.new()
+	lm.size = Vector3(140.0, 0.4, 36.0)
+	w4_lava_floor.mesh = lm
+	w4_lava_floor.position = Vector3(2.0, -0.65, -4.0)
+	var lava_mat := StandardMaterial3D.new()
+	lava_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lava_mat.albedo_color = Color(1.0, 0.42, 0.07)
+	lava_mat.emission_enabled = true
+	lava_mat.emission = Color(1.0, 0.28, 0.03)
+	lava_mat.emission_energy_multiplier = 1.45
+	w4_lava_floor.material_override = lava_mat
+	w4_scenery_root.add_child(w4_lava_floor)
+
+	# Jagged volcanic cavern spires spanning left-to-right behind the arena
+	var mtn_mesh: Mesh = load("res://assets/generated/models/prop_snow_mountain.obj")
+	for v_cfg in [
+		[Vector3(-24.0, -1.5, -19.0), Vector3(2.6, 3.2, 1.5)],
+		[Vector3(-12.0, -1.5, -21.0), Vector3(3.0, 3.8, 1.6)],
+		[Vector3(  1.5, -1.5, -22.5), Vector3(3.4, 4.2, 1.8)],
+		[Vector3( 15.5, -1.5, -20.5), Vector3(3.0, 3.7, 1.6)],
+		[Vector3( 27.0, -1.5, -18.5), Vector3(2.6, 3.1, 1.5)]
+	]:
+		var spire := MeshInstance3D.new()
+		spire.mesh = mtn_mesh
+		spire.position = v_cfg[0]
+		spire.scale = v_cfg[1]
+		spire.material_override = _make_rovio_mat(tex_cliff, Color(0.16, 0.05, 0.08), Vector2(2.0, 2.0), 0.22, 0.08)
+		w4_scenery_root.add_child(spire)
+
+	# Croco King's Dark Obsidian Fortress aligned behind the right fortress
+	var castle := Node3D.new()
+	castle.position = Vector3(10.5, 0.4, -15.5)
+	w4_scenery_root.add_child(castle)
+
+	var dark_mat := _make_rovio_mat(tex_stone, Color(0.13, 0.11, 0.18), Vector2(2.0, 2.0), 0.28, 0.15)
+	var glow_mat := StandardMaterial3D.new()
+	glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow_mat.albedo_color = Color(1.0, 0.72, 0.20)
+	glow_mat.emission_enabled = true
+	glow_mat.emission = Color(1.0, 0.58, 0.12)
+	glow_mat.emission_energy_multiplier = 1.45
+
+	for part in [
+		[Vector3(0.0, 2.4, 0.0), Vector3(4.6, 4.8, 2.2)],
+		[Vector3(-2.9, 1.9, 0.2), Vector3(1.5, 3.8, 1.8)],
+		[Vector3( 2.9, 1.9, 0.2), Vector3(1.5, 3.8, 1.8)]
+	]:
+		var tower := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = part[1]
+		tower.mesh = bm
+		tower.position = part[0]
+		tower.material_override = dark_mat
+		castle.add_child(tower)
+
+	for win_pos in [Vector3(0.0, 1.0, 1.15), Vector3(-2.9, 2.3, 1.12), Vector3(2.9, 2.3, 1.12)]:
+		var win := MeshInstance3D.new()
+		var wm := BoxMesh.new()
+		wm.size = Vector3(0.95, 1.25, 0.08) if win_pos.x == 0.0 else Vector3(0.40, 0.70, 0.08)
+		win.mesh = wm
+		win.position = win_pos
+		win.material_override = glow_mat
+		castle.add_child(win)
+
+	# Hanging cavern stalactites along the ceiling
+	var ic_mesh: Mesh = load("res://assets/generated/models/prop_icicle_cluster.obj")
+	for sx in [-18.0, -9.0, 0.0, 9.5, 18.5]:
+		var stal := MeshInstance3D.new()
+		stal.mesh = ic_mesh
+		stal.position = Vector3(float(sx), 11.5, -8.5)
+		stal.scale = Vector3(2.1, 2.5, 1.7)
+		stal.material_override = _make_rovio_mat(tex_cliff, Color(0.20, 0.07, 0.10), Vector2.ONE, 0.24, 0.10)
+		w4_scenery_root.add_child(stal)
+
+	# Rising glowing embers
+	var emb_mat := StandardMaterial3D.new()
+	emb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	emb_mat.albedo_color = Color(1.0, 0.65, 0.18)
+	emb_mat.emission_enabled = true
+	emb_mat.emission = Color(1.0, 0.42, 0.08)
+	emb_mat.emission_energy_multiplier = 1.6
+	for i in 22:
+		var emb := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.068
+		sm.height = 0.136
+		emb.mesh = sm
+		emb.material_override = emb_mat
+		var base := Vector3(-18.0 + float(i) * 1.85, -0.3, -3.5 + sin(float(i)) * 3.2)
+		emb.position = base
+		w4_scenery_root.add_child(emb)
+		w4_embers.append({ "node": emb, "base": base, "phase": float(i) * 0.73 })
+
 func _setup_slingshot() -> void:
 	slingshot_visual = Node3D.new()
 	slingshot_visual.position = Vector3(sling_x, sling_base_y, 0.0)
@@ -673,14 +920,12 @@ func _setup_hud() -> void:
 	var canvas := CanvasLayer.new()
 	add_child(canvas)
 
-	# 0) 3D-Projected Diegetic Cues Layer (behind floating HUD stamps)
 	diegetic_overlay = DiegeticOverlay.new()
 	diegetic_overlay.runner = self
 	diegetic_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	diegetic_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(diegetic_overlay)
 
-	# 1) TOP-LEFT: Bare Carved Wood Action Stamps + Angular Camera Angle Tabs
 	var tl_row := HBoxContainer.new()
 	tl_row.position = Vector2(18, 14)
 	tl_row.add_theme_constant_override("separation", 8)
@@ -709,7 +954,6 @@ func _setup_hud() -> void:
 		tl_row.add_child(b)
 		btn_views.append(b)
 
-	# 2) TOP-CENTER: Arcade Segmented Boss Meter (visible on Boss stages!)
 	boss_bar_root = Control.new()
 	boss_bar_root.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	boss_bar_root.offset_left = -190
@@ -760,7 +1004,6 @@ func _setup_hud() -> void:
 	lbl_boss_hp.position = Vector2(328, 25)
 	boss_bar_root.add_child(lbl_boss_hp)
 
-	# 3) TOP-RIGHT: Bare Floating Arcade Score, 3-Star Progress Bar & Croc Target Icon (NO box/pill!)
 	var tr_wrap := HBoxContainer.new()
 	tr_wrap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	tr_wrap.offset_left = -360
@@ -830,7 +1073,6 @@ func _setup_hud() -> void:
 	lbl_enemy_pill = CraftUI.make_stroked_label("×2", 28, CraftUI.CREAM_TEXT, 6, true)
 	enemy_box.add_child(lbl_enemy_pill)
 
-	# Bare Floating Combo Text (NO vermilion pill box!)
 	lbl_combo = CraftUI.make_stroked_label("", 22, Color(1.0, 0.45, 0.25), 5, true)
 	lbl_combo.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	lbl_combo.offset_left = -240
@@ -841,7 +1083,6 @@ func _setup_hud() -> void:
 	lbl_combo.visible = false
 	canvas.add_child(lbl_combo)
 
-	# 4) BOTTOM-LEFT: Bare Floating Active Hero Cutout + Skill Name + Keycap + Tilted Queue Cutouts
 	var bl_wrap := HBoxContainer.new()
 	bl_wrap.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	bl_wrap.offset_left = 20
@@ -902,7 +1143,6 @@ func _setup_hud() -> void:
 	hud_squad_row.add_theme_constant_override("separation", 6)
 	bl_col.add_child(hud_squad_row)
 
-	# 5) BOTTOM-RIGHT: Minimal Bare Camera Pan Keycaps
 	var cam_hint := HBoxContainer.new()
 	cam_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	cam_hint.offset_left = -220
@@ -919,7 +1159,6 @@ func _setup_hud() -> void:
 	cam_hint.add_child(CraftUI.make_stroked_label("◀ KAMERA ▶", 12, Color(1.0, 0.97, 0.86), 4, false))
 	cam_hint.add_child(CraftUI.make_keycap("D", 32.0, 30.0, 12))
 
-	# 6) RESULT OVERLAY (Wood-Framed Parchment Modal)
 	result_overlay = ColorRect.new()
 	result_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	result_overlay.color = Color(0.06, 0.04, 0.03, 0.74)
@@ -1056,7 +1295,6 @@ func _setup_pause_menu() -> void:
 	sep1.color = Color(0.62, 0.37, 0.14, 0.35)
 	vb.add_child(sep1)
 
-	# Audio Row
 	var r_audio := HBoxContainer.new()
 	r_audio.add_theme_constant_override("separation", 10)
 	r_audio.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1097,7 +1335,6 @@ func _setup_pause_menu() -> void:
 	)
 	r_audio.add_child(pause_btn_mute)
 
-	# Display Row
 	var r_disp := HBoxContainer.new()
 	r_disp.add_theme_constant_override("separation", 10)
 	r_disp.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1126,14 +1363,12 @@ func _setup_pause_menu() -> void:
 	sep2.color = Color(0.62, 0.37, 0.14, 0.35)
 	vb.add_child(sep2)
 
-	# Primary Resume Button
 	var resume_wrap := CenterContainer.new()
 	vb.add_child(resume_wrap)
 	var btn_resume := CraftUI.make_wood_btn("LANJUTKAN", "wood_btn_vermilion", Vector2(340, 52), 21, -0.6, "icon_play_tri", 20)
 	btn_resume.pressed.connect(func(): _set_paused(false))
 	resume_wrap.add_child(btn_resume)
 
-	# Secondary Row: Restart + World 1 Map
 	var mid_row := HBoxContainer.new()
 	mid_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	mid_row.add_theme_constant_override("separation", 14)
@@ -1147,7 +1382,6 @@ func _setup_pause_menu() -> void:
 	btn_p_map.pressed.connect(_request_exit_to_map)
 	mid_row.add_child(btn_p_map)
 
-	# Bottom Row: Main Menu
 	var bot_wrap := CenterContainer.new()
 	vb.add_child(bot_wrap)
 	var btn_p_home := CraftUI.make_wood_btn("MENU UTAMA", "wood_btn_slate", Vector2(180, 42), 15, 0.0)
@@ -1182,7 +1416,7 @@ func _request_exit_to_map() -> void:
 	CraftUI.show_confirm_modal(
 		get_tree(),
 		"KELUAR KE PETA?",
-		"Stage %s belum selesai dan progres tembakan saat ini akan hilang.\nYakin ingin kembali ke Peta World 1?" % current_stage_id,
+		"Stage %s belum selesai dan progres tembakan saat ini akan hilang.\nYakin ingin kembali ke Peta Stage?" % current_stage_id,
 		"YA, KELUAR",
 		func():
 			_set_paused(false)
@@ -1222,8 +1456,10 @@ func _set_paused(paused: bool) -> void:
 		get_tree().paused = paused
 
 func _sync_pause_controls() -> void:
+	var parts := current_stage_id.split("-")
+	var w_num := parts[0] if parts.size() == 2 else "1"
 	if is_instance_valid(pause_stage_lbl):
-		pause_stage_lbl.text = ("W1 %s • %s" % [current_stage_id, str(stage_data.get("name", current_stage_id))]).to_upper()
+		pause_stage_lbl.text = ("W%s %s • %s" % [w_num, current_stage_id, str(stage_data.get("name", current_stage_id))]).to_upper()
 	if is_instance_valid(pause_stats_lbl):
 		pause_stats_lbl.text = "Skor: %s  •  Buaya Tersisa: %d" % [CraftUI.format_score(score), enemies.size()]
 	if is_instance_valid(pause_vol_slider) and absf(pause_vol_slider.value - SaveManager.audio_volume) > 0.5:
@@ -1266,6 +1502,7 @@ func _load_stage(stage_id: String) -> void:
 	blocks.clear()
 	enemies.clear()
 	bounce_pads.clear()
+	_active_ropes.clear()
 	flying_projectiles.clear()
 	vfx_nodes.clear()
 	floating_texts.clear()
@@ -1292,7 +1529,9 @@ func _load_stage(stage_id: String) -> void:
 	result_overlay.visible = false
 	_hide_trajectory()
 
-	var path := "res://data/levels/w1/%s.json" % stage_id
+	var parts := stage_id.split("-")
+	var world_num := parts[0] if parts.size() == 2 else "1"
+	var path := "res://data/levels/w%s/%s.json" % [world_num, stage_id]
 	if not FileAccess.file_exists(path):
 		push_error("Stage JSON not found: " + path)
 		return
@@ -1304,10 +1543,89 @@ func _load_stage(stage_id: String) -> void:
 		return
 	stage_data = parsed
 
-	# Posisi ketapel dinamis per stage (bisa di atas tebing tinggi atau lembah rendah!)
-	var sp_raw: Array = stage_data.get("slingshot_pos", [-9.5, 0.0])
+	var w_id: int = int(stage_data.get("world", int(world_num)))
+	var is_w3: bool = (w_id == 3)
+	var is_w4: bool = (w_id == 4)
+
+	if is_instance_valid(w1_scenery_root):
+		w1_scenery_root.visible = (not is_w3 and not is_w4)
+	if is_instance_valid(w3_scenery_root):
+		w3_scenery_root.visible = is_w3
+	if is_instance_valid(w4_scenery_root):
+		w4_scenery_root.visible = is_w4
+	if is_instance_valid(w4_bg_sprite):
+		w4_bg_sprite.visible = is_w4
+
+	# Hide and drop the main grass floor on World 4 so islands float above the magma pit
+	if is_instance_valid(ground_body):
+		ground_body.visible = (not is_w4)
+		ground_body.position.y = -25.0 if is_w4 else -1.0
+	if is_instance_valid(ground_mesh):
+		ground_mesh.visible = (not is_w4)
+	if is_instance_valid(lane_mesh):
+		lane_mesh.visible = (not is_w4)
+
+	if is_instance_valid(world_env_node) and world_env_node.environment and world_env_node.environment.sky:
+		var sky_mat := world_env_node.environment.sky.sky_material as ProceduralSkyMaterial
+		if is_w4:
+			sky_mat.sky_top_color = Color(0.10, 0.02, 0.04)
+			sky_mat.sky_horizon_color = Color(0.58, 0.14, 0.06)
+			sky_mat.ground_bottom_color = Color(0.42, 0.10, 0.03)
+			sky_mat.ground_horizon_color = Color(0.85, 0.28, 0.06)
+			sun.light_color = Color(1.0, 0.62, 0.42)
+			sun.light_energy = 0.76
+			if is_instance_valid(rim_sun):
+				rim_sun.light_color = Color(1.0, 0.30, 0.10)
+				rim_sun.light_energy = 0.52
+		elif is_w3:
+			sky_mat.sky_top_color = Color(0.18, 0.40, 0.66)
+			sky_mat.sky_horizon_color = Color(0.84, 0.92, 0.98)
+			sky_mat.ground_bottom_color = Color(0.76, 0.84, 0.92)
+			sky_mat.ground_horizon_color = Color(0.88, 0.94, 1.0)
+			sun.light_color = Color(0.92, 0.96, 1.0)
+			sun.light_energy = 0.88
+			if is_instance_valid(rim_sun):
+				rim_sun.light_color = Color(0.76, 0.88, 1.0)
+				rim_sun.light_energy = 0.34
+		else:
+			sky_mat.sky_top_color = Color(0.22, 0.52, 0.72)
+			sky_mat.sky_horizon_color = Color(0.95, 0.90, 0.76)
+			sky_mat.ground_bottom_color = Color(0.24, 0.39, 0.28)
+			sky_mat.ground_horizon_color = Color(0.84, 0.84, 0.72)
+			sun.light_color = Color(1.0, 0.96, 0.88)
+			sun.light_energy = 0.84
+			if is_instance_valid(rim_sun):
+				rim_sun.light_color = Color(0.98, 0.92, 0.76)
+				rim_sun.light_energy = 0.28
+
+	if is_w3:
+		ground_moss_mat.set_shader_parameter("albedo_tex", tex_snow)
+		ground_moss_mat.set_shader_parameter("tint_color", Color(0.96, 0.98, 1.0))
+		ground_moss_mat.set_shader_parameter("shadow_tint", Vector3(0.62, 0.72, 0.88))
+	else:
+		ground_moss_mat.set_shader_parameter("albedo_tex", tex_moss)
+		ground_moss_mat.set_shader_parameter("tint_color", Color(0.68, 0.80, 0.56))
+		ground_moss_mat.set_shader_parameter("shadow_tint", Vector3(0.36, 0.46, 0.38))
+
+	var sp_raw: Array = stage_data.get("slingshot_pos", stage_data.get("slingshot", [-9.5, 0.0]))
 	sling_x = float(sp_raw[0])
 	sling_base_y = float(sp_raw[1])
+
+	# Snap slingshot onto the top of any floating platform underneath it in World 4 so it never sinks
+	var t_raw: Array = stage_data.get("terrain", [])
+	if is_w4:
+		for t_def in t_raw:
+			var tpos: Array = t_def.get("pos", [0.0, 0.5])
+			var tsz: Array = t_def.get("size", [3.0, 1.5, 2.2])
+			var tx: float = float(tpos[0])
+			var ty: float = float(tpos[1])
+			var tw: float = float(tsz[0])
+			var th: float = float(tsz[1])
+			if absf(sling_x - tx) <= tw * 0.52:
+				var top_y: float = ty + th * 0.5
+				if sling_base_y < top_y:
+					sling_base_y = top_y
+
 	launch_x = sling_x
 	launch_y = sling_base_y + 1.75
 	if is_instance_valid(slingshot_visual):
@@ -1322,7 +1640,6 @@ func _load_stage(stage_id: String) -> void:
 	for item in q_raw:
 		capy_queue.append(str(item))
 
-	var t_raw: Array = stage_data.get("terrain", [])
 	for t_def in t_raw:
 		_spawn_terrain_from_def(t_def)
 
@@ -1334,12 +1651,21 @@ func _load_stage(stage_id: String) -> void:
 	for b_def in b_raw:
 		_spawn_block_from_def(b_def)
 
+
+	var rc_raw: Array = stage_data.get("rock_containers", [])
+	if not rc_raw.is_empty():
+		spawn_rock_containers(rc_raw)
+
+	var ropes_raw: Array = stage_data.get("ropes", [])
+	if not ropes_raw.is_empty():
+		spawn_ropes(ropes_raw)
+	
 	var e_raw: Array = stage_data.get("enemies", [])
 	for e_def in e_raw:
 		_spawn_enemy_from_def(e_def)
 
-	lbl_stage_title.text = ("W1 %s • %s" % [stage_id, str(stage_data.get("name", stage_id))]).to_upper()
-	var has_boss := (stage_id == "1-20")
+	lbl_stage_title.text = ("W%s %s • %s" % [world_num, stage_id, str(stage_data.get("name", stage_id))]).to_upper()
+	var has_boss := stage_id.ends_with("-20")
 	if not has_boss:
 		for e in enemies:
 			if str(e["type"]) == "mini_boss":
@@ -1351,6 +1677,9 @@ func _load_stage(stage_id: String) -> void:
 	_refresh_score_hud()
 
 func _spawn_terrain_from_def(def: Dictionary) -> void:
+	var w_cur: int = int(stage_data.get("world", 1))
+	var is_w3_t: bool = (w_cur == 3)
+	var is_w4_t: bool = (w_cur == 4)
 	var pos_arr: Array = def.get("pos", [0.0, 0.5])
 	var sz_arr: Array = def.get("size", [3.0, 1.5, 2.2])
 	var rot_deg: float = float(def.get("rot", 0.0))
@@ -1386,22 +1715,36 @@ func _spawn_terrain_from_def(def: Dictionary) -> void:
 	bm.size = sz
 	mi.mesh = bm
 	if style == "wood_deck":
-		mi.material_override = _make_rovio_mat(tex_wood, Color(0.68, 0.54, 0.40), Vector2(maxf(1.0, sz.x * 0.45), 1.0), 0.10, 0.06)
+		var wd_col := Color(0.42, 0.20, 0.14) if is_w4_t else Color(0.68, 0.54, 0.40)
+		mi.material_override = _make_rovio_mat(tex_wood, wd_col, Vector2(maxf(1.0, sz.x * 0.45), 1.0), 0.10, 0.06)
 	elif style == "stone_wall":
-		mi.material_override = _make_rovio_mat(tex_stone, Color(0.76, 0.78, 0.80), Vector2(maxf(1.0, sz.x * 0.4), maxf(1.0, sz.y * 0.4)), 0.12, 0.08)
+		var sw_col := Color(0.24, 0.16, 0.26) if is_w4_t else Color(0.76, 0.78, 0.80)
+		mi.material_override = _make_rovio_mat(tex_stone, sw_col, Vector2(maxf(1.0, sz.x * 0.4), maxf(1.0, sz.y * 0.4)), 0.12, 0.08)
 	else:
-		mi.material_override = _make_rovio_mat(tex_cliff, Color(0.72, 0.60, 0.50), Vector2(maxf(1.0, sz.x * 0.45), maxf(1.0, sz.y * 0.45)), 0.08, 0.04)
-		# Lapisan rumput lumut hijau di puncak tebing batu (ala tebing Angry Birds!)
+		var cliff_col := Color(0.24, 0.16, 0.28) if is_w4_t else (Color(0.62, 0.70, 0.82) if is_w3_t else Color(0.72, 0.60, 0.50))
+		mi.material_override = _make_rovio_mat(tex_cliff, cliff_col, Vector2(maxf(1.0, sz.x * 0.45), maxf(1.0, sz.y * 0.45)), 0.14 if is_w4_t else 0.08, 0.06)
 		if absf(rot_deg) <= 36.0:
 			var cap := MeshInstance3D.new()
 			var cbm := BoxMesh.new()
 			cbm.size = Vector3(sz.x + 0.08, minf(0.24, sz.y * 0.35), sz.z + 0.06)
 			cap.mesh = cbm
 			cap.position = Vector3(0.0, sz.y * 0.5 - cbm.size.y * 0.35, 0.0)
-			var cap_mat := _make_rovio_mat(tex_moss, Color(0.68, 0.82, 0.52), Vector2(maxf(1.0, sz.x * 0.5), 1.0), 0.14, 0.06)
-			cap_mat.set_shader_parameter("shadow_tint", Vector3(0.34, 0.46, 0.34))
+			var cap_tex := tex_stone if is_w4_t else (tex_snow if is_w3_t else tex_moss)
+			var cap_col := Color(0.46, 0.18, 0.16) if is_w4_t else (Color(0.96, 0.98, 1.0) if is_w3_t else Color(0.68, 0.82, 0.52))
+			var cap_mat := _make_rovio_mat(cap_tex, cap_col, Vector2(maxf(1.0, sz.x * 0.5), 1.0), 0.16, 0.08)
+			cap_mat.set_shader_parameter("shadow_tint", Vector3(0.28, 0.10, 0.14) if is_w4_t else (Vector3(0.62, 0.72, 0.88) if is_w3_t else Vector3(0.34, 0.46, 0.34)))
 			cap.material_override = cap_mat
 			sb.add_child(cap)
+		# Tapered floating-island rock keel underneath platforms in World 4
+		if is_w4_t and absf(rot_deg) < 10.0:
+			var keel := MeshInstance3D.new()
+			var km := PrismMesh.new()
+			km.size = Vector3(sz.x * 0.86, clampf(pos.y + 0.4, 0.8, 2.2), sz.z * 0.86)
+			keel.mesh = km
+			keel.rotation_degrees = Vector3(0.0, 0.0, 180.0)
+			keel.position = Vector3(0.0, -sz.y * 0.5 - km.size.y * 0.48, 0.0)
+			keel.material_override = _make_rovio_mat(tex_cliff, Color(0.18, 0.11, 0.22), Vector2(1.5, 1.5), 0.18, 0.06)
+			sb.add_child(keel)
 	sb.add_child(mi)
 	arena_root.add_child(sb)
 
@@ -1434,7 +1777,6 @@ func _spawn_bounce_pad_from_def(def: Dictionary) -> void:
 	col.shape = shape
 	sb.add_child(col)
 
-	# Visual Drum Taiko Onsen (bantalan pegas merah-krem + pinggiran emas!)
 	var vis := Node3D.new()
 	sb.add_child(vis)
 
@@ -1460,6 +1802,7 @@ func _spawn_bounce_pad_from_def(def: Dictionary) -> void:
 	arena_root.add_child(sb)
 
 func _spawn_block_from_def(def: Dictionary) -> void:
+	var is_w4_b: bool = (int(stage_data.get("world", 1)) == 4)
 	var btype: String = str(def.get("type", "bamboo"))
 	var bshape: String = str(def.get("shape", "boulder" if btype == "boulder" else "box"))
 	var pos_arr: Array = def.get("pos", [5.0, 0.8])
@@ -1487,12 +1830,14 @@ func _spawn_block_from_def(def: Dictionary) -> void:
 	rb.max_contacts_reported = 6
 	rb.linear_damp = 0.06 if bshape == "boulder" else 0.25
 	rb.angular_damp = 0.08 if bshape == "boulder" else 0.35
+	if btype == "icicle" or btype == "boulder":
+		rb.freeze = true
 
 	var pm := PhysicsMaterial.new()
 	if bshape == "boulder":
 		pm.friction = 0.32
 		pm.bounce = 0.14
-	elif btype == "ice":
+	elif btype == "ice" or btype == "icicle":
 		pm.friction = 0.22
 		pm.bounce = 0.04
 	else:
@@ -1539,15 +1884,25 @@ func _spawn_block_from_def(def: Dictionary) -> void:
 	rb.add_child(col)
 
 	var mat: Material
-	if btype == "ice":
+	if btype == "ice" or btype == "icicle":
 		var imat := StandardMaterial3D.new()
-		imat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		imat.albedo_color = Color(0.68, 0.90, 0.95, 0.76)
-		imat.roughness = 0.14
-		imat.metallic = 0.08
-		imat.emission_enabled = true
-		imat.emission = Color(0.36, 0.68, 0.78)
-		imat.emission_energy_multiplier = 0.22
+		if is_w4_b:
+			# Glowing amber-magma crystal blocks in World 4
+			imat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			imat.albedo_color = Color(1.0, 0.48, 0.12, 0.88)
+			imat.roughness = 0.14
+			imat.metallic = 0.10
+			imat.emission_enabled = true
+			imat.emission = Color(1.0, 0.34, 0.05)
+			imat.emission_energy_multiplier = 0.55
+		else:
+			imat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			imat.albedo_color = Color(0.76, 0.94, 1.0, 0.86) if btype == "icicle" else Color(0.68, 0.90, 0.95, 0.76)
+			imat.roughness = 0.10 if btype == "icicle" else 0.14
+			imat.metallic = 0.12 if btype == "icicle" else 0.08
+			imat.emission_enabled = true
+			imat.emission = Color(0.42, 0.76, 0.92) if btype == "icicle" else Color(0.36, 0.68, 0.78)
+			imat.emission_energy_multiplier = 0.28 if btype == "icicle" else 0.22
 		mat = imat
 	elif btype == "tnt":
 		mat = _make_rovio_mat(tex_wood, Color(0.86, 0.24, 0.18), Vector2.ONE, 0.24, 0.20)
@@ -1558,10 +1913,10 @@ func _spawn_block_from_def(def: Dictionary) -> void:
 		band.material_override = _make_rovio_mat(null, Color(0.96, 0.78, 0.24), Vector2.ONE, 0.20, 0.25)
 		rb.add_child(band)
 	elif btype == "stone" or btype == "boulder":
-		mat = _make_rovio_mat(tex_stone, Color(0.76, 0.78, 0.80), Vector2.ONE, 0.16, 0.12)
+		var st_col := Color(0.24, 0.16, 0.26) if is_w4_b else Color(0.76, 0.78, 0.80)
+		mat = _make_rovio_mat(tex_stone, st_col, Vector2.ONE, 0.22 if is_w4_b else 0.16, 0.14)
 	elif btype == "yuzu_basket":
 		mat = _make_rovio_mat(tex_wood, Color(0.74, 0.56, 0.36), Vector2.ONE, 0.18, 0.12)
-		# 3 buah Jeruk Yuzu emas bertumpuk di atas keranjang bonus!
 		var ymat := _make_rovio_mat(null, Color(0.98, 0.80, 0.20), Vector2.ONE, 0.28, 0.30)
 		for yp in [Vector3(-0.14, sz.y * 0.45, 0.0), Vector3(0.14, sz.y * 0.45, 0.0), Vector3(0.0, sz.y * 0.68, 0.0)]:
 			var orb := MeshInstance3D.new()
@@ -1573,9 +1928,11 @@ func _spawn_block_from_def(def: Dictionary) -> void:
 			orb.material_override = ymat
 			rb.add_child(orb)
 	elif btype == "wood":
-		mat = _make_rovio_mat(tex_wood, Color(0.88, 0.76, 0.64), Vector2.ONE, 0.16, 0.10)
+		var wd_col := Color(0.42, 0.20, 0.14) if is_w4_b else Color(0.88, 0.76, 0.64)
+		mat = _make_rovio_mat(tex_wood, wd_col, Vector2.ONE, 0.18, 0.10)
 	else:
-		mat = _make_rovio_mat(tex_bamboo, Color(0.82, 0.90, 0.70), Vector2.ONE, 0.16, 0.12)
+		var bm_col := Color(0.48, 0.24, 0.14) if is_w4_b else Color(0.82, 0.90, 0.70)
+		mat = _make_rovio_mat(tex_bamboo, bm_col, Vector2.ONE, 0.18, 0.12)
 	mi.material_override = mat
 	rb.add_child(mi)
 
@@ -1596,6 +1953,93 @@ func _spawn_block_from_def(def: Dictionary) -> void:
 
 	arena_root.add_child(rb)
 	blocks.append(rec)
+
+# Spawns a single block through the normal block pipeline and returns its record.
+# `frozen` keeps it static (used for container walls/floor so they don't collapse under gravity).
+func _spawn_block(btype: String, bshape: String, pos: Vector3, size: Vector3, rot_deg: float = 0.0, frozen: bool = false) -> Dictionary:
+	_spawn_block_from_def({
+		"type": btype,
+		"shape": bshape,
+		"pos": [pos.x, pos.y],
+		"size": [size.x, size.y, size.z],
+		"rot": rot_deg
+	})
+	var rec: Dictionary = blocks.back()
+	if frozen:
+		var rb: RigidBody3D = rec["rb"]
+		rb.freeze = true
+	return rec
+
+func _make_small_rock() -> RigidBody3D:
+	if small_rock_scene != null:
+		var inst := small_rock_scene.instantiate()
+		if inst is RigidBody3D:
+			return inst
+		inst.queue_free()
+	# Procedural fallback: small bouncy stone sphere
+	var rb := RigidBody3D.new()
+	rb.mass = 0.35
+	rb.axis_lock_linear_z = true
+	rb.axis_lock_angular_x = true
+	rb.axis_lock_angular_y = true
+	rb.linear_damp = 0.12
+	rb.angular_damp = 0.25
+	var pm := PhysicsMaterial.new()
+	pm.friction = 0.5
+	pm.bounce = 0.35
+	rb.physics_material_override = pm
+	var radius: float = randf_range(0.13, 0.19)
+	var col := CollisionShape3D.new()
+	var sp := SphereShape3D.new()
+	sp.radius = radius
+	col.shape = sp
+	rb.add_child(col)
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = radius
+	sm.height = radius * 2.0
+	mi.mesh = sm
+	mi.material_override = _make_rovio_mat(tex_stone, Color(0.76, 0.78, 0.80), Vector2.ONE, 0.22, 0.14)
+	rb.add_child(mi)
+	return rb
+
+func spawn_rock_containers(containers_data: Array) -> void:
+	for c in containers_data:
+		var pos := Vector3(float(c["pos"][0]), float(c["pos"][1]), 0.0)
+		var size := Vector3(float(c["size"][0]), float(c["size"][1]), float(c["size"][2]))
+		var style: String = str(c.get("style", "box"))
+		var floor_type: String = str(c.get("floor_type", "wood"))
+		var count: int = int(c.get("rock_count", 12))
+
+		if style == "v_cradle":
+			var arm_len: float = size.x * 0.54
+			var arm_t: float = 0.22
+			var ang: float = 32.0
+			var rad: float = deg_to_rad(ang)
+			var dx: float = cos(rad) * arm_len * 0.46
+			var dy: float = -sin(rad) * arm_len * 0.22
+			_spawn_block(floor_type, "box", pos + Vector3(-dx, dy, 0.0), Vector3(arm_len, arm_t, size.z), -ang, true)
+			_spawn_block(floor_type, "box", pos + Vector3(dx, dy, 0.0), Vector3(arm_len, arm_t, size.z), ang, true)
+			_spawn_container_rocks(pos + Vector3(0.0, -size.y * 0.12, 0.0), size.x * 0.48, count)
+		else:
+			var wall_t: float = 0.24
+			var floor_h: float = 0.22
+			_spawn_block("stone", "box", pos + Vector3(-size.x * 0.5 + wall_t * 0.5, 0, 0), Vector3(wall_t, size.y, size.z), 0.0, true)
+			_spawn_block("stone", "box", pos + Vector3(size.x * 0.5 - wall_t * 0.5, 0, 0), Vector3(wall_t, size.y, size.z), 0.0, true)
+			var floor_pos := pos + Vector3(0, -size.y * 0.5 + floor_h * 0.5, 0)
+			_spawn_block(floor_type, "box", floor_pos, Vector3(size.x - wall_t * 2.0, floor_h, size.z), 0.0, true)
+			_spawn_container_rocks(Vector3(pos.x, floor_pos.y + floor_h * 0.5 + 0.22, 0.0), size.x - wall_t * 2.4, count)
+
+func _spawn_container_rocks(center: Vector3, inner_w: float, count: int) -> void:
+	for i in range(count):
+		var rock := _make_small_rock()
+		var col_i: int = i % 4
+		var row: int = floori(i / 4.0)
+		var rx: float = center.x - inner_w * 0.4 + (inner_w * 0.8 / 3.0) * col_i + randf_range(-0.05, 0.05)
+		var ry: float = center.y + row * 0.34
+		rock.position = Vector3(rx, ry, randf_range(-0.15, 0.15))
+		rock.set_meta("kind", "rock")
+		arena_root.add_child(rock)
 
 func _spawn_enemy_from_def(def: Dictionary) -> void:
 	var etype: String = str(def.get("type", "minion"))
@@ -1633,7 +2077,6 @@ func _spawn_enemy_from_def(def: Dictionary) -> void:
 	_apply_rovio_model_materials(mi, base_tint)
 	rb.add_child(mi)
 
-	# Mahkota Emas Yuzu untuk Mini-Boss Stage 1-20!
 	if is_boss:
 		var crown := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
@@ -1644,6 +2087,26 @@ func _spawn_enemy_from_def(def: Dictionary) -> void:
 		crown.position = Vector3(-0.08, 0.56, 0.0)
 		crown.material_override = _make_rovio_mat(null, Color(0.96, 0.78, 0.22), Vector2.ONE, 0.30, 0.35)
 		rb.add_child(crown)
+	elif int(stage_data.get("world", 1)) == 3:
+		var scarf_mat := _make_rovio_mat(null, Color(0.42, 0.23, 0.11), Vector2.ONE, 0.16, 0.08)
+		var scarf_ring := MeshInstance3D.new()
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.20
+		torus.outer_radius = 0.34
+		scarf_ring.mesh = torus
+		scarf_ring.position = Vector3(0.0, -0.04, 0.0)
+		scarf_ring.rotation_degrees = Vector3(12.0, 0.0, -10.0)
+		scarf_ring.material_override = scarf_mat
+		rb.add_child(scarf_ring)
+
+		var scarf_tail := MeshInstance3D.new()
+		var tail_bm := BoxMesh.new()
+		tail_bm.size = Vector3(0.14, 0.34, 0.08)
+		scarf_tail.mesh = tail_bm
+		scarf_tail.position = Vector3(0.24, -0.18, 0.16)
+		scarf_tail.rotation_degrees = Vector3(0.0, 0.0, 22.0)
+		scarf_tail.material_override = scarf_mat
+		rb.add_child(scarf_tail)
 
 	var rec := {
 		"rb": rb,
@@ -1703,8 +2166,10 @@ func _load_next_capy_onto_slingshot() -> void:
 
 	var pivot := Node3D.new()
 	var mi := MeshInstance3D.new()
-	mi.mesh = capy_meshes[active_capy_type]
+	mi.mesh = capy_meshes.get(active_capy_type, capy_meshes["chill"])
 	_apply_rovio_model_materials(mi)
+	if active_capy_type == "heavy":
+		mi.scale = Vector3.ONE * 1.35
 	pivot.add_child(mi)
 	rb.add_child(pivot)
 
@@ -1747,6 +2212,11 @@ func _on_body_impact(rec: Dictionary, other: Node, is_enemy: bool) -> void:
 	if not is_instance_valid(rb):
 		return
 
+	if not is_enemy and str(rec["type"]) in ["icicle", "boulder"] and rb.freeze:
+		rb.freeze = false
+		if str(rec["type"]) == "icicle":
+			rb.apply_central_impulse(Vector3(0.0, -4.5, 0.0))
+
 	var v_self: Vector3 = rec["last_vel"]
 	var v_other := Vector3.ZERO
 	var other_mass: float = 2.0
@@ -1759,28 +2229,39 @@ func _on_body_impact(rec: Dictionary, other: Node, is_enemy: bool) -> void:
 		else:
 			v_other = other.linear_velocity
 		other_mass = other.mass
-		if other_kind == "capy":
+		if other_kind == "block" and other.has_meta("rec"):
+			var other_rec: Dictionary = other.get_meta("rec")
+			if str(other_rec.get("type", "")) == "icicle":
+				capy_mult = 3.2
+		elif other_kind == "capy":
 			var ctype: String = str(other.get_meta("capy_type", "chill"))
 			var btype: String = str(rec["type"])
 			if ctype == "dash" and btype == "wood":
 				capy_mult = 1.85
-			elif ctype == "mini" and btype == "ice":
+			elif ctype == "mini" and btype in ["ice", "icicle"]:
 				capy_mult = 2.15
+			elif ctype == "katana" and btype in ["wood", "bamboo"]:
+				capy_mult = 2.40
+			elif ctype == "heavy" and btype in ["stone", "boulder", "wood", "ice"]:
+				capy_mult = 2.20
 
 	var rel_speed: float = (v_self - v_other).length()
 	var thresh: float = float(rec["thresh"])
 
+	# Make falling or rope-released TNT explode instantly on solid impact
+	if not is_enemy and str(rec["type"]) == "tnt":
+		if (other_kind in ["ground", "block", "capy", "enemy"] or other is StaticBody3D) and rel_speed > 0.05:
+			_destroy_entity(rec, false)
+			return
+
 	if is_enemy:
-		# Buaya sensitif terhadap senggolan kapibara, tertimpa/tersenggol balok bangunan, & jatuh ke tanah!
 		if other_kind == "capy":
-			# Senggolan kapibara sekecil apa pun (>= 0.45 m/s) langsung melukai parah (min 16 HP)
 			if rel_speed < 0.45:
 				return
 			var dmg_capy: float = maxf(16.0, (rel_speed - 0.35) * (7.2 + other_mass * 2.8) * 1.45)
 			_apply_damage(rec, dmg_capy, true)
 			return
 		elif other_kind == "block":
-			# Tertimpa / tersenggol bangunan (bambu, kayu, es, TNT): ekstra sakit setelah tembakan!
 			var eff_thresh: float = thresh if shot_fired else 2.2
 			if rel_speed < eff_thresh:
 				return
@@ -1794,7 +2275,6 @@ func _on_body_impact(rec: Dictionary, other: Node, is_enemy: bool) -> void:
 			_apply_damage(rec, (rel_speed - 0.6) * 10.5, true)
 			return
 		else:
-			# Jatuh terbanting ke tanah setelah terlempar dari bangunan
 			var g_thresh: float = 1.25 if shot_fired else 2.5
 			if rel_speed < g_thresh:
 				return
@@ -1816,7 +2296,6 @@ func _apply_damage(rec: Dictionary, dmg: float, is_enemy: bool) -> void:
 	else:
 		var ratio: float = float(rec["hp"]) / maxf(float(rec["max_hp"]), 1.0)
 		if is_enemy:
-			# Feedback luka nyata pada buaya: flash + squash-bounce + rona memar di bawah 65% HP!
 			rec["hurt_t"] = 0.24
 			if dmg >= 4.0:
 				var rb: RigidBody3D = rec["rb"]
@@ -1863,7 +2342,6 @@ func _destroy_entity(rec: Dictionary, is_enemy: bool) -> void:
 	var pos := rb.global_position if is_instance_valid(rb) else Vector3.ZERO
 	var btype: String = str(rec["type"])
 
-	# Yuzu Combo multiplier (x1.0 -> x1.5 -> x2.0 -> x3.0)
 	combo_count += 1
 	combo_timer = 1.8
 	var mult: float = 1.0
@@ -1897,9 +2375,26 @@ func _destroy_entity(rec: Dictionary, is_enemy: bool) -> void:
 			end_delay_timer = 1.15
 	else:
 		blocks.erase(rec)
+		for other_b in blocks:
+			if bool(other_b["dead"]):
+				continue
+			var otype: String = str(other_b["type"])
+			var irb: RigidBody3D = other_b["rb"]
+			if is_instance_valid(irb) and irb.freeze:
+				var dx: float = absf(irb.global_position.x - pos.x)
+				if otype == "icicle":
+					var dy: float = pos.y - irb.global_position.y
+					if dx < 1.1 and dy > 0.2 and dy < 2.2:
+						irb.freeze = false
+						irb.apply_central_impulse(Vector3(0.0, -5.0, 0.0))
+				elif otype == "boulder":
+					var dy_above: float = irb.global_position.y - pos.y
+					if dx < 2.2 and dy_above > -0.5 and dy_above < 3.6:
+						irb.freeze = false
+						irb.apply_central_impulse(Vector3(1.6, -2.5, 0.0))
 		if btype == "tnt":
 			_trigger_tnt_explosion(pos)
-		elif btype == "ice":
+		elif btype == "ice" or btype == "icicle":
 			_spawn_vfx_sphere(pos, 1.2, Color(0.72, 0.94, 1.0))
 			SoundManager.play_sfx("hit_ice", 1.0, -3.0, 0.08)
 		elif btype == "stone" or btype == "boulder":
@@ -1929,6 +2424,8 @@ func _trigger_tnt_explosion(center: Vector3) -> void:
 		var diff := rb.global_position - center
 		var dist := diff.length()
 		if dist < radius and dist > 0.01:
+			if rb.freeze and str(b["type"]) in ["icicle", "boulder"]:
+				rb.freeze = false
 			var falloff := 1.0 - (dist / radius)
 			rb.apply_central_impulse(diff.normalized() * 30.0 * falloff + Vector3(0.0, 5.0 * falloff, 0.0))
 			_apply_damage(b, 130.0 * falloff, false)
@@ -1947,7 +2444,7 @@ func _trigger_tnt_explosion(center: Vector3) -> void:
 			_apply_damage(e, 115.0 * falloff, true)
 
 # =========================================================================
-# WORLD 1 CAPYBARA ACTIVE SKILLS (Chill, Dash, Trio Mini Triple Split!)
+# CAPYBARA ACTIVE SKILLS (All 7 Heroes)
 # =========================================================================
 
 func _activate_skill() -> void:
@@ -1958,7 +2455,6 @@ func _activate_skill() -> void:
 
 	match active_capy_type:
 		"chill":
-			# Zen Bump: dorongan tajam ke bawah + gelombang getar radius 2.8m (melukai balok DAN buaya!)
 			active_capy.apply_central_impulse(Vector3(0.0, -11.5, 0.0))
 			_spawn_vfx_sphere(pos, 2.5, Color(0.95, 0.88, 0.62))
 			SoundManager.play_sfx("skill_zen", 1.0, -1.0)
@@ -1968,6 +2464,8 @@ func _activate_skill() -> void:
 				if is_instance_valid(rb):
 					var d := rb.global_position - pos
 					if d.length() < 2.8:
+						if rb.freeze and str(b["type"]) in ["icicle", "boulder"]:
+							rb.freeze = false
 						rb.apply_central_impulse(d.normalized() * 10.0)
 						_apply_damage(b, 20.0, false)
 			for e in enemies.duplicate():
@@ -1978,14 +2476,12 @@ func _activate_skill() -> void:
 						rb.apply_central_impulse(d.normalized() * 9.5 + Vector3(0.0, 2.5, 0.0))
 						_apply_damage(e, 26.0, true)
 		"dash":
-			# Turbo Dash 2.2x lurus!
 			var vel := active_capy.linear_velocity
 			var dir := vel.normalized() if vel.length() > 0.5 else Vector3(1, 0, 0)
 			active_capy.linear_velocity = dir * maxf(vel.length() * 2.2, 29.0)
 			_spawn_vfx_sphere(pos, 1.35, Color(0.98, 0.84, 0.28))
 			SoundManager.play_sfx("skill_dash", 1.0, -1.5)
 		"mini":
-			# TRIPLE SPLIT: Spawn 2 klon Trio Mini-Capi menyebar +12 deg dan -12 deg!
 			var base_vel := active_capy.linear_velocity
 			if base_vel.length() < 4.0:
 				base_vel = Vector3(14.0, 2.0, 0.0)
@@ -1997,6 +2493,42 @@ func _activate_skill() -> void:
 				var s := sin(rad)
 				var rot_vel := Vector3(base_vel.x * c - base_vel.y * s, base_vel.x * s + base_vel.y * c, 0.0)
 				_spawn_mini_clone(pos + Vector3(0.0, 0.28 if ang_deg > 0 else -0.28, 0.0), rot_vel)
+		"yuzu_bomb":
+			_trigger_tnt_explosion(pos)
+			active_capy.apply_central_impulse(Vector3(-3.0, 6.0, 0.0))
+		"seed_blast":
+			var vel := active_capy.linear_velocity
+			var dir := vel.normalized() if vel.length() > 0.5 else Vector3(1, 0, 0)
+			_spawn_vfx_sphere(pos, 1.2, Color(0.98, 0.82, 0.25))
+			SoundManager.play_sfx("skill_dash", 1.15, -1.5)
+			for ang_deg in [0.0, -14.0]:
+				var rad := deg_to_rad(float(ang_deg))
+				var shoot_dir := Vector3(dir.x * cos(rad) - dir.y * sin(rad), dir.x * sin(rad) + dir.y * cos(rad), 0.0)
+				_spawn_mini_clone(pos + shoot_dir * 0.45, shoot_dir * 32.0)
+			active_capy.apply_central_impulse(-dir * 4.5)
+		"katana":
+			var vel := active_capy.linear_velocity
+			var dir := vel.normalized() if vel.length() > 0.5 else Vector3(1, 0, 0)
+			active_capy.linear_velocity = dir * 34.0
+			_spawn_vfx_sphere(pos, 1.8, Color(0.65, 0.98, 0.65))
+			SoundManager.play_sfx("skill_dash", 1.25, -1.0)
+			for b in blocks.duplicate():
+				var rb: RigidBody3D = b["rb"]
+				if is_instance_valid(rb):
+					var d := rb.global_position - pos
+					if d.length() < 3.4 and str(b["type"]) in ["bamboo", "wood", "ice", "icicle", "yuzu_basket"]:
+						_apply_damage(b, 95.0, false)
+		"heavy":
+			active_capy.apply_central_impulse(Vector3(3.5, -24.0, 0.0))
+			_spawn_vfx_sphere(pos, 2.8, Color(0.95, 0.32, 0.36))
+			SoundManager.play_sfx("skill_zen", 0.85, 0.0)
+			_add_shake(0.60)
+			for b in blocks.duplicate():
+				var rb: RigidBody3D = b["rb"]
+				if is_instance_valid(rb) and (rb.global_position - pos).length() < 3.2:
+					if rb.freeze and str(b["type"]) in ["icicle", "boulder"]:
+						rb.freeze = false
+					_apply_damage(b, 85.0, false)
 
 func _spawn_mini_clone(pos: Vector3, vel: Vector3) -> void:
 	var rb := RigidBody3D.new()
@@ -2121,21 +2653,44 @@ func _physics_process(delta: float) -> void:
 	if spawn_grace > 0.0:
 		spawn_grace = maxf(spawn_grace - delta, 0.0)
 
-	# Simpan kecepatan frame sebelumnya untuk perhitungan impak fisik yang akurat
+	var is_w4_phys: bool = (int(stage_data.get("world", 1)) == 4)
+	var pit_y: float = -0.85 if is_w4_phys else -4.0
+
 	for b in blocks.duplicate():
 		var rb: RigidBody3D = b["rb"]
 		if is_instance_valid(rb):
+			var prev_vel: Vector3 = b["last_vel"]
 			b["last_vel"] = rb.linear_velocity
-			if rb.global_position.y < -4.0:
+			if rb.global_position.y < pit_y:
 				_destroy_entity(b, false)
+				continue
+			if str(b["type"]) == "boulder" and not rb.freeze:
+				var b_cd: float = float(rb.get_meta("bounce_cd", 0.0))
+				if b_cd > 0.0:
+					rb.set_meta("bounce_cd", maxf(b_cd - delta, 0.0))
+				else:
+					for col_body in rb.get_colliding_bodies():
+						if str(col_body.get_meta("kind", "")) == "bounce_pad":
+							var pwr: float = float(col_body.get_meta("bounce_power", 16.5))
+							var pad_up: Vector3 = (col_body as Node3D).global_transform.basis.y.normalized()
+							var boost_vel: Vector3 = pad_up * pwr + Vector3(maxf(prev_vel.x, 4.5) * 0.55, 0.0, 0.0)
+							boost_vel.z = 0.0
+							rb.linear_velocity = boost_vel
+							b["last_vel"] = boost_vel
+							rb.set_meta("bounce_cd", 0.25)
+							if col_body.has_meta("pad_rec"):
+								var pad_rec: Dictionary = col_body.get_meta("pad_rec")
+								pad_rec["pulse_t"] = 0.28
+							_spawn_vfx_sphere(rb.global_position, 1.65, Color(0.98, 0.42, 0.36))
+							SoundManager.play_sfx("bounce_pad", 0.9, -1.0, 0.06)
+							break
 	for e in enemies.duplicate():
 		var rb: RigidBody3D = e["rb"]
 		if is_instance_valid(rb):
 			e["last_vel"] = rb.linear_velocity
-			if rb.global_position.y < -3.5:
+			if rb.global_position.y < pit_y:
 				_destroy_entity(e, true)
 				continue
-			# Cek kontinu: buaya tertindih/tertimpa balok miring ATAU disenggol kapibara menggelinding!
 			if shot_fired and spawn_grace <= 0.0 and not stage_ended and not bool(e["dead"]):
 				for col_body in rb.get_colliding_bodies():
 					if not (col_body is RigidBody3D):
@@ -2160,7 +2715,6 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(p):
 			var prev_vel: Vector3 = p.get_meta("last_vel", p.linear_velocity)
 			p.set_meta("last_vel", p.linear_velocity)
-			# Cek pantulan Drum Taiko Onsen (bounce_pad)
 			var cd: float = float(p.get_meta("bounce_cd", 0.0))
 			if cd > 0.0:
 				p.set_meta("bounce_cd", maxf(cd - delta, 0.0))
@@ -2183,6 +2737,25 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	anim_time += delta
+	var show_w1_leaves: bool = (w1_scenery_root != null and w1_scenery_root.visible)
+	for lf in bg_leaves:
+		var node: MeshInstance3D = lf["node"]
+		node.visible = show_w1_leaves
+		if show_w1_leaves:
+			var base: Vector3 = lf["base"]
+			var ph: float = float(lf["phase"])
+			node.position = base + Vector3(sin(anim_time * 0.9 + ph) * 0.85, -fmod(anim_time * 0.55 + ph, 4.5) + 2.2, 0.0)
+			node.rotation = Vector3(anim_time * 1.5 + ph, anim_time * 0.8, sin(anim_time + ph))
+
+	if w4_scenery_root != null and w4_scenery_root.visible:
+		for emb_rec in w4_embers:
+			var enode: MeshInstance3D = emb_rec["node"]
+			if is_instance_valid(enode):
+				var ebase: Vector3 = emb_rec["base"]
+				var eph: float = float(emb_rec["phase"])
+				var rise: float = fmod(anim_time * 1.25 + eph, 8.5)
+				enode.position = ebase + Vector3(sin(anim_time * 1.6 + eph) * 0.55, rise, 0.0)
+				enode.scale = Vector3.ONE * clampf(sin((rise / 8.5) * PI) * 1.15, 0.1, 1.15)
 
 	if validate_all_w1:
 		_process_automated_validator(delta)
@@ -2200,6 +2773,7 @@ func _process(delta: float) -> void:
 	_update_bounce_pad_anim(delta)
 	_update_camera(delta)
 	_update_vfx(delta)
+	_update_ropes()
 	for i in range(floating_texts.size() - 1, -1, -1):
 		var ft: Dictionary = floating_texts[i]
 		ft["t"] = float(ft["t"]) + delta
@@ -2220,18 +2794,12 @@ func _process(delta: float) -> void:
 		var cyc: float = fmod(anim_time * 0.45 + ph, 2.2)
 		node.position = base + Vector3(sin(anim_time + ph) * 0.35, cyc * 1.15, 0.0)
 		node.scale = Vector3.ONE * maxf(sin((cyc / 2.2) * PI) * 0.55, 0.05)
-	for lf in bg_leaves:
-		var node: MeshInstance3D = lf["node"]
-		var base: Vector3 = lf["base"]
-		var ph: float = float(lf["phase"])
-		node.position = base + Vector3(sin(anim_time * 0.9 + ph) * 0.85, -fmod(anim_time * 0.55 + ph, 4.5) + 2.2, 0.0)
-		node.rotation = Vector3(anim_time * 1.5 + ph, anim_time * 0.8, sin(anim_time + ph))
 	for qnode in queue_visual_root.get_children():
 		var by: float = float(qnode.get_meta("base_y", 0.36))
 		var ph: float = float(qnode.get_meta("phase", 0.0))
 		qnode.position.y = by + absf(sin(anim_time * 2.6 + ph)) * 0.08
 
-	# Stage progression & end conditions
+	var pit_oob_y: float = -0.85 if (int(stage_data.get("world", 1)) == 4) else -4.0
 	if pending_victory:
 		end_delay_timer -= delta
 		if end_delay_timer <= 0.0 and not stage_ended:
@@ -2242,7 +2810,7 @@ func _process(delta: float) -> void:
 		var any_in_bounds: bool = false
 		for p in flying_projectiles:
 			if is_instance_valid(p):
-				var p_oob: bool = (p.global_position.y < -4.0 or p.global_position.x > stage_max_x + 9.0 or p.global_position.x < stage_min_x - 8.0)
+				var p_oob: bool = (p.global_position.y < pit_oob_y or p.global_position.x > stage_max_x + 9.0 or p.global_position.x < stage_min_x - 8.0)
 				if not p_oob:
 					any_in_bounds = true
 					speed_now = maxf(speed_now, p.linear_velocity.length())
@@ -2430,7 +2998,6 @@ func _refresh_score_hud() -> void:
 		var sp: TextureRect = hud_star_pips[k]
 		sp.texture = tex_gold if score >= thresh[k] else tex_empty
 
-	# Live Boss / Klan Segmented HP Bar
 	if is_instance_valid(boss_bar_root) and boss_bar_root.visible:
 		var ratio := float(enemies.size()) / maxf(float(total_e), 1.0)
 		var lit_segs := int(ceil(ratio * float(boss_segments.size())))
@@ -2480,9 +3047,11 @@ func _make_queue_cutout(ctype: String, q_idx: int) -> Control:
 	bg.color = Color(0.65, 0.41, 0.22)
 	frame.add_child(bg)
 
-	var ic := CraftUI.make_tex_rect(load(str(spec["portrait"])), Vector2(28, 28))
-	ic.position = Vector2(3, 3)
-	frame.add_child(ic)
+	var p_path := str(spec["portrait"])
+	if ResourceLoader.exists(p_path):
+		var ic := CraftUI.make_tex_rect(load(p_path), Vector2(28, 28))
+		ic.position = Vector2(3, 3)
+		frame.add_child(ic)
 	return tile
 
 func _refresh_queue_hud() -> void:
@@ -2499,15 +3068,18 @@ func _refresh_queue_hud() -> void:
 
 	var disp_type := active_capy_type if is_instance_valid(active_capy) else "chill"
 	var spec: Dictionary = CAPY_SPECS.get(disp_type, CAPY_SPECS["chill"])
-	if is_instance_valid(active_hero_portrait):
-		active_hero_portrait.texture = load(str(spec["portrait"]))
+	var p_path := str(spec["portrait"])
+	if is_instance_valid(active_hero_portrait) and ResourceLoader.exists(p_path):
+		active_hero_portrait.texture = load(p_path)
 	if is_instance_valid(active_hero_wood_bg) and active_hero_wood_bg.has_meta("inner_sq"):
 		var inner_sq := active_hero_wood_bg.get_meta("inner_sq") as ColorRect
 		if inner_sq:
-			if disp_type == "dash":
+			if disp_type in ["dash", "yuzu_bomb", "seed_blast"]:
 				inner_sq.color = Color(0.97, 0.71, 0.22)
 			elif disp_type == "mini":
 				inner_sq.color = Color(0.23, 0.70, 0.90)
+			elif disp_type == "katana":
+				inner_sq.color = Color(0.32, 0.68, 0.34)
 			else:
 				inner_sq.color = Color(0.92, 0.28, 0.19)
 	if is_instance_valid(active_skill_lbl):
@@ -2583,11 +3155,12 @@ func _update_trajectory_preview() -> void:
 		_hide_trajectory()
 		return
 	var start_p := active_capy.position if is_instance_valid(active_capy) else Vector3(launch_x, launch_y, 0.0)
+	var floor_cut: float = -0.5 if int(stage_data.get("world", 1)) == 4 else 0.05
 	for i in traj_dots.size():
 		var t := float(i + 1) * 0.072
 		var p := start_p + vel * t + Vector3(0.0, -0.5 * GRAVITY * t * t, 0.0)
 		traj_dots[i].position = p
-		traj_dots[i].visible = p.y > 0.05
+		traj_dots[i].visible = p.y > floor_cut
 
 func _hide_trajectory() -> void:
 	for d in traj_dots:
@@ -2638,7 +3211,6 @@ func _update_enemy_anim(delta: float) -> void:
 			ht = maxf(ht - delta, 0.0)
 			e["hurt_t"] = ht
 			var p: float = ht / 0.24
-			# Squash-stretch memantul saat kena senggolan/timpaan!
 			var sq: float = sin(p * PI) * 0.22
 			mi.scale = Vector3(base_sc * (1.0 + sq), base_sc * (1.0 - sq * 0.85), base_sc * (1.0 + sq * 0.5))
 			if ht <= 0.0:
@@ -2646,7 +3218,6 @@ func _update_enemy_anim(delta: float) -> void:
 				var rest_tint: Color = bt * Color(0.86, 0.64, 0.58) if bool(e["bruised"]) else bt
 				_tint_enemy_mesh(e, rest_tint)
 		else:
-			# Napas santai / geliat buaya agar terasa hidup!
 			var br: float = sin(anim_time * 3.0 + ph)
 			mi.scale = Vector3(base_sc * (1.0 - 0.03 * br), base_sc * (1.0 + 0.045 * br), base_sc * (1.0 - 0.02 * br))
 
@@ -2669,7 +3240,6 @@ func _update_bounce_pad_anim(delta: float) -> void:
 
 func _update_camera(delta: float) -> void:
 	if capture_croco_path != "" and not enemies.is_empty():
-		# Ambil musuh tertinggi/terbuka agar tidak terhalang pilar saat potret close-up
 		var best_rb: RigidBody3D = enemies[0]["rb"]
 		for e in enemies:
 			var erb: RigidBody3D = e["rb"]
@@ -2685,7 +3255,6 @@ func _update_camera(delta: float) -> void:
 	var mid_x: float = (stage_min_x + stage_max_x) * 0.5
 	var mid_y: float = clampf(stage_max_y * 0.44, 2.3, 4.7)
 
-	# Smooth horizontal camera pan (A/D or Left/Right arrow keys, clamped to stage bounds)
 	var pan_dir: float = 0.0
 	if not stage_ended and capture_stage_path == "" and capture_croco_path == "":
 		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
@@ -2744,3 +3313,110 @@ func _update_camera(delta: float) -> void:
 	if shake_trauma > 0.01 and capture_stage_path == "" and capture_croco_path == "" and capture_pause_path == "":
 		var mag := shake_trauma * shake_trauma * 0.42
 		cam.position += Vector3(randf_range(-mag, mag), randf_range(-mag, mag), 0.0)
+
+@export var tnt_scene: PackedScene
+@export var boulder_scene: PackedScene
+
+var _active_ropes: Array[Dictionary] = []
+
+func spawn_ropes(ropes_data: Array) -> void:
+	for r in ropes_data:
+		var anchor_arr: Array = r.get("anchor", [0.0, 0.0])
+		var anchor_pos := Vector3(float(anchor_arr[0]), float(anchor_arr[1]), 0.0)
+		var length: float = float(r.get("length", 1.5))
+		var payload_type: String = str(r.get("payload", "tnt"))
+		var payload_pos := anchor_pos + Vector3(0.0, -length, 0.0)
+
+		var payload_body := _spawn_rope_payload(payload_type, payload_pos)
+		if payload_body == null:
+			continue
+
+		_attach_rope_joint(anchor_pos, payload_body, length)
+
+func _spawn_rope_payload(payload_type: String, pos: Vector3) -> RigidBody3D:
+	var shape_name: String = "boulder" if payload_type == "boulder" else "box"
+	var sz := Vector3(0.88, 0.88, 0.88) if payload_type == "boulder" else Vector3(0.82, 0.85, 0.82)
+	var rec: Dictionary = _spawn_block(payload_type, shape_name, pos, sz, 0.0, false)
+	var body: RigidBody3D = rec["rb"]
+	body.freeze = false
+	body.linear_damp = 0.08
+	return body
+
+func _attach_rope_joint(anchor_pos: Vector3, payload: RigidBody3D, length: float) -> void:
+	var anchor_body := StaticBody3D.new()
+	anchor_body.position = anchor_pos
+	arena_root.add_child(anchor_body)
+
+	var joint := PinJoint3D.new()
+	joint.position = anchor_pos
+	joint.node_a = anchor_body.get_path()
+	joint.node_b = payload.get_path()
+	arena_root.add_child(joint)
+
+	var line_mesh := MeshInstance3D.new()
+	var cylinder := CylinderMesh.new()
+	cylinder.top_radius = 0.032
+	cylinder.bottom_radius = 0.032
+	cylinder.height = length
+	line_mesh.mesh = cylinder
+	line_mesh.material_override = _make_rovio_mat(tex_wood, Color(0.55, 0.36, 0.18), Vector2.ONE, 0.14, 0.06)
+	line_mesh.position = anchor_pos.lerp(payload.position, 0.5)
+	arena_root.add_child(line_mesh)
+
+	var cutter := Area3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.30, length, 0.5)
+	shape.shape = box
+	cutter.add_child(shape)
+	cutter.position = line_mesh.position
+	arena_root.add_child(cutter)
+
+	var rope_entry: Dictionary = {
+		"anchor_pos": anchor_pos,
+		"anchor_body": anchor_body,
+		"payload": payload,
+		"joint": joint,
+		"mesh": line_mesh,
+		"cutter": cutter,
+		"cut": false
+	}
+	_active_ropes.append(rope_entry)
+	cutter.body_entered.connect(_on_rope_cutter_body_entered.bind(rope_entry))
+
+func _on_rope_cutter_body_entered(body: Node, rope: Dictionary) -> void:
+	if body != rope["payload"] and body != rope["anchor_body"]:
+		_cut_rope(rope)
+
+func _cut_rope(rope: Dictionary) -> void:
+	if rope["cut"]:
+		return
+	rope["cut"] = true
+	if is_instance_valid(rope["joint"]):
+		rope["joint"].queue_free()
+	if is_instance_valid(rope["mesh"]):
+		rope["mesh"].queue_free()
+	if is_instance_valid(rope["cutter"]):
+		rope["cutter"].queue_free()
+	if is_instance_valid(rope["payload"]):
+		(rope["payload"] as RigidBody3D).sleeping = false
+
+func _update_ropes() -> void:
+	for rope in _active_ropes:
+		if rope["cut"] or not is_instance_valid(rope["payload"]):
+			continue
+		var a: Vector3 = rope["anchor_pos"]
+		var b: Vector3 = (rope["payload"] as Node3D).global_position
+		var mid: Vector3 = a.lerp(b, 0.5)
+		var dir: Vector3 = b - a
+		var dist: float = dir.length()
+		if dist > 0.001:
+			var mesh_inst: MeshInstance3D = rope["mesh"] as MeshInstance3D
+			var cyl: CylinderMesh = mesh_inst.mesh as CylinderMesh
+			cyl.height = dist
+			mesh_inst.global_position = mid
+			mesh_inst.quaternion = Quaternion(Vector3.UP, dir.normalized())
+
+			var cutter: Area3D = rope["cutter"] as Area3D
+			cutter.global_position = mid
+			cutter.quaternion = mesh_inst.quaternion
