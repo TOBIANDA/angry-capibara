@@ -1,0 +1,271 @@
+{
+  "id": "3-4",
+  "world": 3,
+  "phase": 1,
+  "name": "Gua Es: Kubah Kaca Kembar",
+  "tip": "Pecahkan menara kaca depan dengan Trio Mini-Capi, lalu tembak melewati pilar batu tengah untuk menjatuhkan stalaktit ke atas tong TNT!",
+  "slingshot_pos": [
+	-15.4,
+	1.0
+  ],
+  "queue": [
+	"mini",
+	"seed_blast",
+	"mini",
+    "katana"
+  ],
+  "terrain": [
+	{
+	  "pos": [
+		-16.2,
+		0.36
+	  ],
+	  "size": [
+		7.0,
+		0.72,
+		2.3
+	  ],
+	  "rot": 0.0,
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		-16.0,
+		0.86
+	  ],
+	  "size": [
+		5.8,
+		0.28,
+		1.7
+	  ],
+	  "rot": 0.0,
+	  "style": "wood_deck"
+	},
+	{
+	  "pos": [
+		7.8,
+		2.1
+	  ],
+	  "size": [
+		1.2,
+		4.2,
+		2.2
+	  ],
+	  "rot": 0.0,
+	  "style": "stone_wall"
+	},
+	{
+	  "pos": [
+		11.6,
+		8.0
+	  ],
+	  "size": [
+		4.8,
+		0.65,
+		2.2
+	  ],
+	  "rot": 0.0,
+	  "style": "cliff"
+	}
+  ],
+  "bounce_pads": [],
+  "blocks": [
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		3.4,
+		0.75
+	  ],
+	  "size": [
+		0.36,
+		1.5,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		5.8,
+		0.75
+	  ],
+	  "size": [
+		0.36,
+		1.5,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		4.6,
+		1.63
+	  ],
+	  "size": [
+		2.85,
+		0.26,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		3.6,
+		2.36
+	  ],
+	  "size": [
+		0.34,
+		1.2,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		5.6,
+		2.36
+	  ],
+	  "size": [
+		0.34,
+		1.2,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		4.6,
+		3.09
+	  ],
+	  "size": [
+		2.45,
+		0.26,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		11.6,
+		7.12
+	  ],
+	  "size": [
+		0.65,
+		1.1,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "icicle",
+	  "shape": "wedge",
+	  "pos": [
+		11.6,
+		5.68
+	  ],
+	  "size": [
+		1.25,
+		1.8,
+		0.92
+	  ],
+	  "skew": 0.5,
+	  "rot": 180.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		10.2,
+		0.75
+	  ],
+	  "size": [
+		0.38,
+		1.5,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		13.0,
+		0.75
+	  ],
+	  "size": [
+		0.38,
+		1.5,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		11.6,
+		1.63
+	  ],
+	  "size": [
+		3.2,
+		0.26,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		11.6,
+		2.20
+	  ],
+	  "size": [
+		0.84,
+		0.88,
+		0.84
+	  ],
+	  "rot": 0.0
+	}
+  ],
+  "enemies": [
+	{
+	  "type": "minion",
+	  "pos": [
+		4.6,
+		0.36
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		4.6,
+		2.12
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		11.6,
+		0.36
+	  ]
+	}
+  ],
+  "stars": [
+	24000,
+	37000,
+	50000
+  ]
+}

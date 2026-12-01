@@ -1,0 +1,56 @@
+{
+  "id": "3-12",
+  "world": 3,
+  "phase": 2,
+  "name": "Gua Es: Teras Gletser Empat Menara",
+  "tip": "Runtuhkan dua Menara Es bertingkat di depan, lalu panjat tebing tinggi untuk merobohkan Igloo dua lantai dan bunker bawah!",
+  "slingshot_pos": [-16.2, 1.0],
+  "queue": ["mini", "seed_blast", "heavy", "katana", "dash"],
+  "terrain": [
+	{ "pos": [-17.0, 0.36], "size": [7.0, 0.72, 2.3], "rot": 0.0, "style": "cliff" },
+	{ "pos": [-16.8, 0.86], "size": [5.8, 0.28, 1.7], "rot": 0.0, "style": "wood_deck" },
+	{ "pos": [11.0, 3.2], "size": [6.0, 0.7, 2.2], "rot": 0.0, "style": "cliff" },
+	{ "pos": [11.0, 9.4], "size": [5.4, 0.65, 2.2], "rot": 0.0, "style": "cliff" }
+  ],
+  "bounce_pads": [],
+  "blocks": [
+	{ "type": "ice", "shape": "box", "pos": [1.4, 0.75], "size": [0.36, 1.5, 0.95], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [3.4, 0.75], "size": [0.36, 1.5, 0.95], "rot": 0.0 },
+	{ "type": "stone", "shape": "box", "pos": [2.4, 1.63], "size": [2.4, 0.26, 0.95], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [1.55, 2.36], "size": [0.34, 1.2, 0.95], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [3.25, 2.36], "size": [0.34, 1.2, 0.95], "rot": 0.0 },
+	{ "type": "ice", "shape": "wedge", "pos": [2.4, 3.36], "size": [2.1, 0.8, 0.95], "skew": 0.5, "rot": 0.0 },
+
+	{ "type": "ice", "shape": "box", "pos": [4.4, 0.75], "size": [0.36, 1.5, 0.95], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [6.4, 0.75], "size": [0.36, 1.5, 0.95], "rot": 0.0 },
+	{ "type": "stone", "shape": "box", "pos": [5.4, 1.63], "size": [2.4, 0.26, 0.95], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [4.55, 2.36], "size": [0.34, 1.2, 0.95], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [6.25, 2.36], "size": [0.34, 1.2, 0.95], "rot": 0.0 },
+	{ "type": "stone", "shape": "box", "pos": [5.4, 3.09], "size": [2.1, 0.26, 0.95], "rot": 0.0 },
+	{ "type": "ice", "shape": "wedge", "pos": [5.4, 3.62], "size": [1.9, 0.8, 0.95], "skew": 0.5, "rot": 0.0 },
+
+	{ "type": "ice", "shape": "box", "pos": [11.0, 8.525], "size": [0.65, 1.1, 0.92], "rot": 0.0 },
+	{ "type": "icicle", "shape": "wedge", "pos": [11.0, 7.075], "size": [1.3, 1.8, 0.92], "skew": 0.5, "rot": 180.0 },
+
+	{ "type": "ice", "shape": "box", "pos": [9.2, 4.4], "size": [0.42, 1.7, 1.15], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [12.8, 4.4], "size": [0.42, 1.7, 1.15], "rot": 0.0 },
+	{ "type": "stone", "shape": "box", "pos": [11.0, 5.38], "size": [4.05, 0.26, 1.15], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [9.6, 6.11], "size": [0.36, 1.2, 1.15], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [12.4, 6.11], "size": [0.36, 1.2, 1.15], "rot": 0.0 },
+	{ "type": "ice", "shape": "wedge", "pos": [11.0, 7.11], "size": [3.2, 0.8, 1.1], "skew": 0.5, "rot": 0.0 },
+
+	{ "type": "stone", "shape": "box", "pos": [9.4, 0.85], "size": [0.42, 1.7, 0.95], "rot": 0.0 },
+	{ "type": "ice", "shape": "box", "pos": [12.6, 0.85], "size": [0.38, 1.7, 0.92], "rot": 0.0 },
+	{ "type": "stone", "shape": "box", "pos": [11.0, 1.83], "size": [3.6, 0.26, 0.95], "rot": 0.0 },
+	{ "type": "tnt", "shape": "box", "pos": [11.0, 0.43], "size": [0.82, 0.86, 0.82], "rot": 0.0 }
+  ],
+  "enemies": [
+	{ "type": "minion", "pos": [2.4, 0.36] },
+	{ "type": "minion", "pos": [5.4, 0.36] },
+	{ "type": "minion", "pos": [5.4, 2.12] },
+	{ "type": "minion", "pos": [11.0, 3.91] },
+	{ "type": "minion", "pos": [10.0, 0.36] },
+	{ "type": "minion", "pos": [12.0, 0.36] }
+  ],
+  "stars": [40000, 58000, 76000]
+}

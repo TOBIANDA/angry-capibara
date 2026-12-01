@@ -1,0 +1,320 @@
+{
+  "id": "3-1",
+  "world": 3,
+  "phase": 1,
+  "name": "Gua Es: Runtuhan Stalaktit",
+  "tip": "Bidik pengait es di langit-langit gua agar stalaktit es raksasa jatuh menimpa menara buaya di bawahnya!",
+  "slingshot_pos": [
+	-14.6,
+	1.0
+  ],
+  "queue": [
+	"katana",
+	"mini",
+    "yuzu_bomb"
+  ],
+  "terrain": [
+	{
+	  "pos": [
+		-15.4,
+		0.36
+	  ],
+	  "size": [
+		7.0,
+		0.72,
+		2.3
+	  ],
+	  "rot": 0.0,
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		-15.2,
+		0.86
+	  ],
+	  "size": [
+		5.8,
+		0.28,
+		1.7
+	  ],
+	  "rot": 0.0,
+	  "style": "wood_deck"
+	},
+	{
+	  "pos": [
+		5.2,
+		7.4
+	  ],
+	  "size": [
+		4.6,
+		0.7,
+		2.2
+	  ],
+	  "rot": 0.0,
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		10.2,
+		0.5
+	  ],
+	  "size": [
+		4.0,
+		1.0,
+		2.1
+	  ],
+	  "rot": 0.0,
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		10.2,
+		8.2
+	  ],
+	  "size": [
+		4.6,
+		0.7,
+		2.2
+	  ],
+	  "rot": 0.0,
+	  "style": "cliff"
+	}
+  ],
+  "bounce_pads": [],
+  "blocks": [
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		5.2,
+		6.50
+	  ],
+	  "size": [
+		0.65,
+		1.10,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "icicle",
+	  "shape": "wedge",
+	  "pos": [
+		5.2,
+		5.05
+	  ],
+	  "size": [
+		1.15,
+		1.8,
+		0.92
+	  ],
+	  "skew": 0.5,
+	  "rot": 180.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		4.15,
+		0.75
+	  ],
+	  "size": [
+		0.36,
+		1.5,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		6.25,
+		0.75
+	  ],
+	  "size": [
+		0.36,
+		1.5,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		5.2,
+		1.63
+	  ],
+	  "size": [
+		2.55,
+		0.26,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		4.35,
+		2.36
+	  ],
+	  "size": [
+		0.34,
+		1.2,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		6.05,
+		2.36
+	  ],
+	  "size": [
+		0.34,
+		1.2,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		5.2,
+		3.09
+	  ],
+	  "size": [
+		2.15,
+		0.26,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "yuzu_basket",
+	  "shape": "box",
+	  "pos": [
+		5.2,
+		1.97
+	  ],
+	  "size": [
+		0.62,
+		0.42,
+		0.62
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		10.2,
+		7.30
+	  ],
+	  "size": [
+		0.65,
+		1.10,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "icicle",
+	  "shape": "wedge",
+	  "pos": [
+		10.2,
+		5.85
+	  ],
+	  "size": [
+		1.25,
+		1.8,
+		0.92
+	  ],
+	  "skew": 0.5,
+	  "rot": 180.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		9.1,
+		1.75
+	  ],
+	  "size": [
+		0.38,
+		1.5,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "box",
+	  "pos": [
+		11.3,
+		1.75
+	  ],
+	  "size": [
+		0.38,
+		1.5,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		10.2,
+		2.63
+	  ],
+	  "size": [
+		2.65,
+		0.26,
+		0.92
+	  ],
+	  "rot": 0.0
+	},
+	{
+	  "type": "ice",
+	  "shape": "wedge",
+	  "pos": [
+		10.2,
+		3.16
+	  ],
+	  "size": [
+		2.4,
+		0.8,
+		0.92
+	  ],
+	  "skew": 0.5,
+	  "rot": 0.0
+	}
+  ],
+  "enemies": [
+	{
+	  "type": "minion",
+	  "pos": [
+		5.2,
+		0.36
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		10.2,
+		1.36
+	  ]
+	}
+  ],
+  "stars": [
+	14000,
+	24000,
+	34000
+  ]
+}
