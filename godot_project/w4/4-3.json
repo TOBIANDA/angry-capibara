@@ -1,0 +1,48 @@
+{
+  "world": 4,
+  "level": 3,
+  "name": "Menara Kembar Puncak Abu",
+  "queue": ["mini", "dash", "yuzu_bomb", "heavy", "chill"],
+  "slingshot": [-10.0, 1.4],
+  "terrain": [
+	{"style": "cliff", "pos": [-10.0, 0.7], "size": [3.4, 1.4, 2.2]},
+	{"style": "cliff", "pos": [-1.8, 1.45], "size": [3.6, 0.7, 2.2]},
+	{"style": "cliff", "pos": [4.4, 2.15], "size": [4.2, 0.7, 2.2]},
+	{"style": "cliff", "pos": [10.8, 1.25], "size": [4.4, 0.7, 2.2]}
+  ],
+  "blocks": [
+	{"type": "wood", "shape": "box", "pos": [-3.0, 2.55], "size": [0.4, 1.5, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [-0.6, 2.55], "size": [0.4, 1.5, 1.1], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [-1.8, 3.44], "size": [3.0, 0.26, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [-2.5, 4.04], "size": [1.7, 0.22, 1.1], "rot": 28.0},
+	{"type": "wood", "shape": "box", "pos": [-1.1, 4.04], "size": [1.7, 0.22, 1.1], "rot": -28.0},
+
+	{"type": "stone", "shape": "box", "pos": [2.9, 3.25], "size": [0.46, 1.5, 1.15], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [5.9, 3.25], "size": [0.46, 1.5, 1.15], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [4.4, 4.14], "size": [3.8, 0.28, 1.15], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [3.5, 4.82], "size": [2.1, 0.24, 1.1], "rot": 28.0},
+	{"type": "stone", "shape": "box", "pos": [5.3, 4.82], "size": [2.1, 0.24, 1.1], "rot": -28.0},
+
+	{"type": "wood", "shape": "box", "pos": [9.4, 2.35], "size": [0.42, 1.5, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [12.2, 2.35], "size": [0.42, 1.5, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [10.8, 3.24], "size": [3.4, 0.26, 1.1], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [10.0, 3.88], "size": [1.9, 0.22, 1.1], "rot": 28.0},
+	{"type": "ice", "shape": "box", "pos": [11.6, 3.88], "size": [1.9, 0.22, 1.1], "rot": -28.0}
+  ],
+  "ropes": [
+	{"anchor": [4.4, 7.2], "length": 1.6, "payload": "tnt"}
+  ],
+  "rock_containers": [
+	{"style": "v_cradle", "pos": [-1.8, 6.2], "size": [2.8, 1.5, 1.1], "floor_type": "ice", "rock_count": 10},
+	{"style": "v_cradle", "pos": [10.8, 6.2], "size": [3.0, 1.5, 1.1], "floor_type": "ice", "rock_count": 12}
+  ],
+  "bounce_pads": [],
+  "enemies": [
+	{"type": "minion", "pos": [-1.8, 2.16]},
+	{"type": "helmet", "pos": [3.7, 2.86]},
+	{"type": "helmet", "pos": [5.1, 2.86]},
+	{"type": "minion", "pos": [10.1, 1.96]},
+	{"type": "minion", "pos": [11.5, 1.96]}
+  ],
+  "stars": [30000, 43000, 57000]
+}

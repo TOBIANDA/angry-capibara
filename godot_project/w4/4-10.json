@@ -1,0 +1,48 @@
+{
+  "world": 4,
+  "level": 10,
+  "name": "Curah Hujan Magma",
+  "queue": ["heavy", "yuzu_bomb", "dash", "mini", "chill"],
+  "slingshot": [-10.0, 1.4],
+  "terrain": [
+	{"style": "cliff", "pos": [-10.0, 0.7], "size": [3.4, 1.4, 2.2]},
+	{"style": "cliff", "pos": [1.0, 0.65], "size": [2.6, 0.7, 2.2]},
+	{"style": "cliff", "pos": [7.5, 1.15], "size": [8.4, 0.7, 2.2]}
+  ],
+  "blocks": [
+	{"type": "stone", "shape": "box", "pos": [4.4, 2.1], "size": [0.46, 1.2, 1.1], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [7.5, 2.1], "size": [0.46, 1.2, 1.1], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [10.6, 2.1], "size": [0.46, 1.2, 1.1], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [7.5, 2.84], "size": [6.9, 0.28, 1.1], "rot": 0.0},
+	{"type": "tnt", "shape": "box", "pos": [5.4, 1.94], "size": [0.85, 0.88, 0.85], "rot": 0.0},
+
+	{"type": "ice", "shape": "box", "pos": [5.0, 3.48], "size": [0.4, 1.0, 1.1], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [7.5, 3.48], "size": [0.4, 1.0, 1.1], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [10.0, 3.48], "size": [0.4, 1.0, 1.1], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [7.5, 4.12], "size": [5.6, 0.28, 1.1], "rot": 0.0},
+
+	{"type": "wood", "shape": "box", "pos": [6.2, 4.71], "size": [0.4, 0.9, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [8.8, 4.71], "size": [0.4, 0.9, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [7.5, 5.29], "size": [3.4, 0.26, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [6.6, 5.88], "size": [2.0, 0.24, 1.1], "rot": 28.0},
+	{"type": "wood", "shape": "box", "pos": [8.4, 5.88], "size": [2.0, 0.24, 1.1], "rot": -28.0}
+  ],
+  "ropes": [
+	{"anchor": [4.6, 6.6], "length": 1.8, "payload": "tnt"},
+	{"anchor": [10.4, 6.6], "length": 1.8, "payload": "tnt"}
+  ],
+  "rock_containers": [
+	{"style": "v_cradle", "pos": [7.5, 8.2], "size": [5.2, 2.1, 1.1], "floor_type": "wood", "rock_count": 20}
+  ],
+  "bounce_pads": [
+	{"pos": [1.2, 1.17], "size": [1.8, 0.34, 1.0], "rot": -25.0, "power": 18.0}
+  ],
+  "enemies": [
+	{"type": "minion", "pos": [6.7, 1.86]},
+	{"type": "minion", "pos": [9.0, 1.86]},
+	{"type": "helmet", "pos": [6.3, 3.34]},
+	{"type": "minion", "pos": [7.5, 4.62]},
+	{"type": "helmet", "pos": [7.5, 5.78]}
+  ],
+  "stars": [36500, 52000, 70000]
+}

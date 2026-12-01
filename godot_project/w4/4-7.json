@@ -1,0 +1,40 @@
+{
+  "world": 4,
+  "level": 7,
+  "name": "Titian Tali & Rumah Gantung",
+  "queue": ["mini", "yuzu_bomb", "dash", "heavy"],
+  "slingshot": [-10.0, 1.4],
+  "terrain": [
+	{"style": "cliff", "pos": [-10.0, 0.7], "size": [3.4, 1.4, 2.2]},
+	{"style": "cliff", "pos": [0.2, 1.25], "size": [3.6, 0.7, 2.2]},
+	{"style": "cliff", "pos": [10.4, 1.65], "size": [4.2, 0.7, 2.2]}
+  ],
+  "blocks": [
+	{"type": "wood", "shape": "box", "pos": [-1.0, 2.35], "size": [0.42, 1.5, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [1.4, 2.35], "size": [0.42, 1.5, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [0.2, 3.24], "size": [3.0, 0.26, 1.1], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [-0.5, 3.86], "size": [1.7, 0.22, 1.1], "rot": 28.0},
+	{"type": "ice", "shape": "box", "pos": [0.9, 3.86], "size": [1.7, 0.22, 1.1], "rot": -28.0},
+
+	{"type": "stone", "shape": "box", "pos": [9.0, 2.75], "size": [0.46, 1.5, 1.15], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [11.8, 2.75], "size": [0.46, 1.5, 1.15], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [10.4, 3.64], "size": [3.6, 0.28, 1.15], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [9.5, 4.32], "size": [2.0, 0.24, 1.1], "rot": 28.0},
+	{"type": "wood", "shape": "box", "pos": [11.3, 4.32], "size": [2.0, 0.24, 1.1], "rot": -28.0}
+  ],
+  "ropes": [
+	{"anchor": [4.4, 6.2], "length": 1.8, "payload": "tnt"},
+	{"anchor": [6.2, 6.2], "length": 1.8, "payload": "boulder"}
+  ],
+  "rock_containers": [
+	{"style": "v_cradle", "pos": [0.2, 6.4], "size": [2.8, 1.5, 1.1], "floor_type": "ice", "rock_count": 12},
+	{"style": "v_cradle", "pos": [10.4, 6.8], "size": [3.2, 1.6, 1.1], "floor_type": "wood", "rock_count": 14}
+  ],
+  "bounce_pads": [],
+  "enemies": [
+	{"type": "minion", "pos": [0.2, 1.96]},
+	{"type": "helmet", "pos": [9.7, 2.36]},
+	{"type": "helmet", "pos": [11.1, 2.36]}
+  ],
+  "stars": [31000, 44500, 59000]
+}

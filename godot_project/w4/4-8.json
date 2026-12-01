@@ -1,0 +1,35 @@
+{
+  "world": 4,
+  "level": 8,
+  "name": "Pantulan Pipa & Rumah Atap Kaca",
+  "queue": ["dash", "chill", "mini", "yuzu_bomb"],
+  "slingshot": [-10.0, 1.4],
+  "terrain": [
+	{"style": "cliff", "pos": [-10.0, 0.7], "size": [3.4, 1.4, 2.2]},
+	{"style": "cliff", "pos": [2.6, 0.65], "size": [2.6, 0.7, 2.2]},
+	{"style": "cliff", "pos": [8.6, 1.45], "size": [6.6, 0.7, 2.2]}
+  ],
+  "blocks": [
+	{"type": "stone", "shape": "box", "pos": [4.2, 2.6], "size": [0.5, 2.8, 1.15], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [6.4, 2.55], "size": [0.48, 1.5, 1.15], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [10.4, 2.55], "size": [0.48, 1.5, 1.15], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [8.4, 3.44], "size": [4.6, 0.28, 1.1], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [7.3, 4.14], "size": [2.4, 0.24, 1.1], "rot": 28.0},
+	{"type": "ice", "shape": "box", "pos": [9.5, 4.14], "size": [2.4, 0.24, 1.1], "rot": -28.0}
+  ],
+  "ropes": [
+	{"anchor": [8.4, 6.5], "length": 1.6, "payload": "tnt"}
+  ],
+  "rock_containers": [
+	{"style": "v_cradle", "pos": [6.0, 7.2], "size": [3.0, 1.5, 1.1], "floor_type": "ice", "rock_count": 12}
+  ],
+  "bounce_pads": [
+	{"pos": [2.4, 1.17], "size": [1.6, 0.34, 1.0], "rot": -20.0, "power": 17.5}
+  ],
+  "enemies": [
+	{"type": "minion", "pos": [7.4, 2.16]},
+	{"type": "minion", "pos": [9.4, 2.16]},
+	{"type": "helmet", "pos": [8.4, 3.94]}
+  ],
+  "stars": [29000, 41500, 55000]
+}

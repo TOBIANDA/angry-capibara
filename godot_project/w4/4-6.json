@@ -1,0 +1,40 @@
+{
+  "world": 4,
+  "level": 6,
+  "name": "Sarang Mandor Batu",
+  "boss": {"role": "mini_boss", "id": "mandor_batu", "name": "Mandor Batu Kawah", "hp": 3},
+  "queue": ["heavy", "yuzu_bomb", "dash", "mini", "chill"],
+  "slingshot": [-10.0, 1.4],
+  "terrain": [
+	{"style": "cliff", "pos": [-10.0, 0.7], "size": [3.4, 1.4, 2.2]},
+	{"style": "cliff", "pos": [5.2, 1.15], "size": [9.4, 0.7, 2.2]}
+  ],
+  "blocks": [
+	{"type": "stone", "shape": "box", "pos": [1.0, 2.45], "size": [0.55, 1.9, 1.15], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [2.6, 2.25], "size": [0.46, 1.5, 1.15], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [5.2, 2.25], "size": [0.46, 1.5, 1.15], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [7.8, 2.25], "size": [0.46, 1.5, 1.15], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [5.2, 3.14], "size": [6.0, 0.28, 1.15], "rot": 0.0},
+
+	{"type": "wood", "shape": "box", "pos": [3.4, 3.98], "size": [0.42, 1.4, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [7.0, 3.98], "size": [0.42, 1.4, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [5.2, 4.82], "size": [4.4, 0.28, 1.1], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [4.1, 5.52], "size": [2.4, 0.24, 1.1], "rot": 28.0},
+	{"type": "stone", "shape": "box", "pos": [6.3, 5.52], "size": [2.4, 0.24, 1.1], "rot": -28.0}
+  ],
+  "ropes": [
+	{"anchor": [2.4, 6.4], "length": 1.8, "payload": "tnt"},
+	{"anchor": [8.0, 6.4], "length": 1.8, "payload": "tnt"}
+  ],
+  "rock_containers": [
+	{"style": "v_cradle", "pos": [5.2, 7.8], "size": [3.8, 1.7, 1.1], "floor_type": "wood", "rock_count": 16}
+  ],
+  "bounce_pads": [],
+  "enemies": [
+	{"type": "mini_boss", "pos": [3.9, 1.98]},
+	{"type": "helmet", "pos": [6.5, 1.86]},
+	{"type": "helmet", "pos": [4.4, 3.64]},
+	{"type": "minion", "pos": [6.0, 3.64]}
+  ],
+  "stars": [40000, 56000, 74000]
+}

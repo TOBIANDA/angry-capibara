@@ -1,0 +1,280 @@
+{
+  "world": 4,
+  "id": "4-13",
+  "name": "Kawah Batu Melayang",
+  "slingshot_pos": [
+	-10.5,
+	1.8
+  ],
+  "queue": [
+	"heavy",
+	"yuzu_bomb",
+	"mini",
+    "dash"
+  ],
+  "terrain": [
+	{
+	  "pos": [
+		-10.5,
+		0.9
+	  ],
+	  "size": [
+		3,
+		1.5,
+		2.2
+	  ],
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		0.8,
+		2.3
+	  ],
+	  "size": [
+		3.6,
+		1.1,
+		2
+	  ],
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		8.8,
+		0.5
+	  ],
+	  "size": [
+		6.4,
+		1.5,
+		2.2
+	  ],
+	  "style": "stone_wall"
+	}
+  ],
+  "bounce_pads": [
+	{
+	  "pos": [
+		0.35,
+		3.04
+	  ],
+	  "size": [
+		1.5,
+		0.34,
+		1
+	  ],
+	  "rot": -6,
+	  "power": 18
+	}
+  ],
+  "blocks": [
+	{
+	  "type": "boulder",
+	  "shape": "boulder",
+	  "pos": [
+		2.05,
+		3.3
+	  ],
+	  "size": [
+		0.84,
+		0.84,
+		0.84
+	  ],
+	  "rot": 0
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		6.4,
+		2.02
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		8.8,
+		2.02
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		11.2,
+		2.02
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		7.47,
+		2.97
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		10.13,
+		2.97
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		7.15,
+		1.66
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		10.45,
+		1.66
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		7.8,
+		3.87
+	  ],
+	  "size": [
+		0.42,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		9.8,
+		3.87
+	  ],
+	  "size": [
+		0.42,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		8.8,
+		4.76
+	  ],
+	  "size": [
+		2.5,
+		0.34,
+		0.9
+	  ]
+	},
+	{
+	  "type": "yuzu_basket",
+	  "shape": "box",
+	  "pos": [
+		8.8,
+		5.21
+	  ],
+	  "size": [
+		0.64,
+		0.52,
+		0.76
+	  ]
+	}
+  ],
+  "ropes": [
+	{
+	  "anchor": [
+		7.2,
+		6.4
+	  ],
+	  "length": 1.5,
+	  "payload": "tnt"
+	},
+	{
+	  "anchor": [
+		10.4,
+		6.4
+	  ],
+	  "length": 1.5,
+	  "payload": "tnt"
+	}
+  ],
+  "enemies": [
+	{
+	  "type": "minion",
+	  "pos": [
+		8.05,
+		1.63
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		9.55,
+		1.63
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		5.8,
+		1.63
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		8.8,
+		3.53
+	  ]
+	}
+  ],
+  "stars": [
+	30000,
+	46000,
+	62000
+  ]
+}

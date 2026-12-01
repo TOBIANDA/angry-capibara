@@ -1,0 +1,273 @@
+{
+  "world": 4,
+  "id": "4-12",
+  "name": "Jembatan Lahar Kembar",
+  "slingshot_pos": [
+	-10.5,
+	1.5
+  ],
+  "queue": [
+	"katana",
+	"yuzu_bomb",
+	"dash",
+    "heavy"
+  ],
+  "terrain": [
+	{
+	  "pos": [
+		-10.5,
+		0.6
+	  ],
+	  "size": [
+		3,
+		1.5,
+		2.2
+	  ],
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		1.5,
+		0.35
+	  ],
+	  "size": [
+		4.4,
+		1.5,
+		2.2
+	  ],
+	  "style": "wood_deck"
+	},
+	{
+	  "pos": [
+		9.4,
+		0.65
+	  ],
+	  "size": [
+		5.8,
+		1.5,
+		2.2
+	  ],
+	  "style": "stone_wall"
+	}
+  ],
+  "bounce_pads": [],
+  "blocks": [
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		0.2,
+		1.87
+	  ],
+	  "size": [
+		0.44,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		2.8,
+		1.87
+	  ],
+	  "size": [
+		0.44,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		1.5,
+		2.81
+	  ],
+	  "size": [
+		3.1,
+		0.34,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		7,
+		2.17
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		9.4,
+		2.17
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		11.8,
+		2.17
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		8.07,
+		3.12
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		10.73,
+		3.12
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		10.15,
+		1.81
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		8.2,
+		4.02
+	  ],
+	  "size": [
+		0.44,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		10.6,
+		4.02
+	  ],
+	  "size": [
+		0.44,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		9.4,
+		4.91
+	  ],
+	  "size": [
+		2.9,
+		0.34,
+		0.9
+	  ]
+	}
+  ],
+  "rock_containers": [
+	{
+	  "pos": [
+		1.5,
+		3.56
+	  ],
+	  "size": [
+		2.4,
+		1.1,
+		1.2
+	  ],
+	  "style": "v_cradle",
+	  "floor_type": "wood",
+	  "rock_count": 10
+	}
+  ],
+  "ropes": [
+	{
+	  "anchor": [
+		9.4,
+		6.8
+	  ],
+	  "length": 1.5,
+	  "payload": "boulder"
+	}
+  ],
+  "enemies": [
+	{
+	  "type": "minion",
+	  "pos": [
+		1.5,
+		1.48
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		8.2,
+		1.78
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		11.05,
+		1.78
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		9.4,
+		3.68
+	  ]
+	}
+  ],
+  "stars": [
+	28000,
+	44000,
+	58000
+  ]
+}

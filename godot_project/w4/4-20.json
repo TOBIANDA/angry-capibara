@@ -1,0 +1,370 @@
+{
+  "world": 4,
+  "id": "4-20",
+  "name": "Singgasana Raja Buaya Vulkanik",
+  "slingshot_pos": [
+	-11.5,
+	1.8
+  ],
+  "queue": [
+	"yuzu_bomb",
+	"heavy",
+	"katana",
+	"seed_blast",
+	"dash",
+	"mini",
+    "chill"
+  ],
+  "terrain": [
+	{
+	  "pos": [
+		-11.5,
+		0.9
+	  ],
+	  "size": [
+		3,
+		1.5,
+		2.2
+	  ],
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		-1.5,
+		0.5
+	  ],
+	  "size": [
+		3.4,
+		1.3,
+		2
+	  ],
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		11,
+		0.9
+	  ],
+	  "size": [
+		7.4,
+		1.5,
+		2.2
+	  ],
+	  "style": "stone_wall"
+	},
+	{
+	  "pos": [
+		11,
+		5.85
+	  ],
+	  "size": [
+		4.4,
+		1,
+		2
+	  ],
+	  "style": "cliff"
+	}
+  ],
+  "bounce_pads": [
+	{
+	  "pos": [
+		-1.5,
+		1.34
+	  ],
+	  "size": [
+		1.6,
+		0.34,
+		1
+	  ],
+	  "rot": 10,
+	  "power": 19
+	}
+  ],
+  "blocks": [
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		7.8,
+		2.42
+	  ],
+	  "size": [
+		0.5,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		11,
+		2.42
+	  ],
+	  "size": [
+		0.5,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		14.2,
+		2.42
+	  ],
+	  "size": [
+		0.5,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		9.265,
+		3.37
+	  ],
+	  "size": [
+		3.4,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		12.735,
+		3.37
+	  ],
+	  "size": [
+		3.4,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		8.65,
+		2.06
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		13.35,
+		2.06
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		8.6,
+		4.27
+	  ],
+	  "size": [
+		0.44,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		11,
+		4.27
+	  ],
+	  "size": [
+		0.44,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		13.4,
+		4.27
+	  ],
+	  "size": [
+		0.44,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		9.68,
+		5.16
+	  ],
+	  "size": [
+		2.58,
+		0.34,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		12.32,
+		5.16
+	  ],
+	  "size": [
+		2.58,
+		0.34,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		9.8,
+		7.07
+	  ],
+	  "size": [
+		0.46,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		12.2,
+		7.07
+	  ],
+	  "size": [
+		0.46,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		11,
+		7.96
+	  ],
+	  "size": [
+		3,
+		0.34,
+		0.9
+	  ]
+	},
+	{
+	  "type": "yuzu_basket",
+	  "shape": "box",
+	  "pos": [
+		11,
+		8.41
+	  ],
+	  "size": [
+		0.64,
+		0.52,
+		0.76
+	  ]
+	}
+  ],
+  "rock_containers": [
+	{
+	  "pos": [
+		11,
+		6.83
+	  ],
+	  "size": [
+		1.8,
+		0.9,
+		1.2
+	  ],
+	  "style": "box",
+	  "floor_type": "wood",
+	  "rock_count": 16
+	}
+  ],
+  "ropes": [
+	{
+	  "anchor": [
+		8.4,
+		8.8
+	  ],
+	  "length": 1.6,
+	  "payload": "boulder"
+	},
+	{
+	  "anchor": [
+		11,
+		9.6
+	  ],
+	  "length": 1.2,
+	  "payload": "tnt"
+	},
+	{
+	  "anchor": [
+		13.6,
+		8.8
+	  ],
+	  "length": 1.6,
+	  "payload": "boulder"
+	}
+  ],
+  "enemies": [
+	{
+	  "type": "mini_boss",
+	  "pos": [
+		9.8,
+		2.18
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		12.1,
+		2.03
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		9.8,
+		3.93
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		12.2,
+		3.93
+	  ]
+	}
+  ],
+  "stars": [
+	55000,
+	85000,
+	115000
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "world": 4,
+  "level": 9,
+  "name": "Tiga Ayunan Kerikil",
+  "queue": ["chill", "dash", "heavy", "yuzu_bomb", "mini"],
+  "slingshot": [-10.0, 1.4],
+  "terrain": [
+	{"style": "cliff", "pos": [-10.0, 0.7], "size": [3.4, 1.4, 2.2]},
+	{"style": "cliff", "pos": [5.4, 1.15], "size": [10.8, 0.7, 2.2]}
+  ],
+  "blocks": [
+	{"type": "wood", "shape": "box", "pos": [0.8, 2.25], "size": [0.42, 1.5, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [3.0, 2.25], "size": [0.42, 1.5, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [1.3, 3.32], "size": [1.5, 0.22, 1.1], "rot": 30.0},
+	{"type": "wood", "shape": "box", "pos": [2.5, 3.32], "size": [1.5, 0.22, 1.1], "rot": -30.0},
+	{"type": "tnt", "shape": "box", "pos": [1.9, 1.94], "size": [0.82, 0.85, 0.82], "rot": 0.0},
+
+	{"type": "stone", "shape": "box", "pos": [4.3, 2.25], "size": [0.44, 1.5, 1.1], "rot": 0.0},
+	{"type": "stone", "shape": "box", "pos": [6.5, 2.25], "size": [0.44, 1.5, 1.1], "rot": 0.0},
+	{"type": "ice", "shape": "box", "pos": [4.8, 3.32], "size": [1.5, 0.22, 1.1], "rot": 30.0},
+	{"type": "ice", "shape": "box", "pos": [6.0, 3.32], "size": [1.5, 0.22, 1.1], "rot": -30.0},
+
+	{"type": "wood", "shape": "box", "pos": [7.8, 2.25], "size": [0.42, 1.5, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [10.0, 2.25], "size": [0.42, 1.5, 1.1], "rot": 0.0},
+	{"type": "wood", "shape": "box", "pos": [8.3, 3.32], "size": [1.5, 0.22, 1.1], "rot": 30.0},
+	{"type": "wood", "shape": "box", "pos": [9.5, 3.32], "size": [1.5, 0.22, 1.1], "rot": -30.0},
+	{"type": "tnt", "shape": "box", "pos": [8.9, 1.94], "size": [0.82, 0.85, 0.82], "rot": 0.0}
+  ],
+  "ropes": [
+	{"anchor": [3.65, 6.2], "length": 1.9, "payload": "tnt"},
+	{"anchor": [7.15, 6.2], "length": 1.9, "payload": "tnt"}
+  ],
+  "rock_containers": [
+	{"style": "v_cradle", "pos": [1.9, 7.2], "size": [2.6, 1.5, 1.1], "floor_type": "wood", "rock_count": 10},
+	{"style": "v_cradle", "pos": [5.4, 7.2], "size": [2.6, 1.5, 1.1], "floor_type": "ice", "rock_count": 12},
+	{"style": "v_cradle", "pos": [8.9, 7.2], "size": [2.6, 1.5, 1.1], "floor_type": "ice", "rock_count": 10}
+  ],
+  "bounce_pads": [],
+  "enemies": [
+	{"type": "minion", "pos": [1.3, 1.86]},
+	{"type": "helmet", "pos": [5.4, 1.86]},
+	{"type": "minion", "pos": [9.5, 1.86]},
+	{"type": "minion", "pos": [3.65, 2.75]},
+	{"type": "minion", "pos": [7.15, 2.75]}
+  ],
+  "stars": [33000, 47000, 62500]
+}

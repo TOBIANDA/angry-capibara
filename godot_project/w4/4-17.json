@@ -1,0 +1,322 @@
+{
+  "world": 4,
+  "id": "4-17",
+  "name": "Lembah Bara Ganda",
+  "slingshot_pos": [
+	-11,
+	1.4
+  ],
+  "queue": [
+	"yuzu_bomb",
+	"katana",
+	"seed_blast",
+	"heavy",
+    "mini"
+  ],
+  "terrain": [
+	{
+	  "pos": [
+		-11,
+		0.5
+	  ],
+	  "size": [
+		3,
+		1.5,
+		2.2
+	  ],
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		4.2,
+		0.5
+	  ],
+	  "size": [
+		5.6,
+		1.5,
+		2.2
+	  ],
+	  "style": "stone_wall"
+	},
+	{
+	  "pos": [
+		11.4,
+		0.7
+	  ],
+	  "size": [
+		5.6,
+		1.5,
+		2.2
+	  ],
+	  "style": "stone_wall"
+	}
+  ],
+  "bounce_pads": [],
+  "blocks": [
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		1.8,
+		2.02
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		4.2,
+		2.02
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		6.6,
+		2.02
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		2.87,
+		2.97
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		5.53,
+		2.97
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		3.45,
+		1.66
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		9,
+		2.22
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		11.4,
+		2.22
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		13.8,
+		2.22
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		10.07,
+		3.17
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		12.73,
+		3.17
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		10.65,
+		1.86
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		11.4,
+		4.57
+	  ],
+	  "size": [
+		1.4,
+		0.34,
+		0.9
+	  ]
+	},
+	{
+	  "type": "yuzu_basket",
+	  "shape": "box",
+	  "pos": [
+		11.4,
+		5.02
+	  ],
+	  "size": [
+		0.64,
+		0.52,
+		0.76
+	  ]
+	}
+  ],
+  "rock_containers": [
+	{
+	  "pos": [
+		4.2,
+		3.68
+	  ],
+	  "size": [
+		2.4,
+		1,
+		1.2
+	  ],
+	  "style": "v_cradle",
+	  "floor_type": "wood",
+	  "rock_count": 10
+	},
+	{
+	  "pos": [
+		11.4,
+		3.88
+	  ],
+	  "size": [
+		2.4,
+		1,
+		1.2
+	  ],
+	  "style": "box",
+	  "floor_type": "wood",
+	  "rock_count": 10
+	}
+  ],
+  "ropes": [
+	{
+	  "anchor": [
+		4.2,
+		6.4
+	  ],
+	  "length": 1.5,
+	  "payload": "boulder"
+	},
+	{
+	  "anchor": [
+		11.4,
+		6.8
+	  ],
+	  "length": 1.5,
+	  "payload": "tnt"
+	}
+  ],
+  "enemies": [
+	{
+	  "type": "minion",
+	  "pos": [
+		2.55,
+		1.63
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		5.4,
+		1.63
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		9.75,
+		1.83
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		12.6,
+		1.83
+	  ]
+	}
+  ],
+  "stars": [
+	38000,
+	56000,
+	76000
+  ]
+}

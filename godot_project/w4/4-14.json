@@ -1,0 +1,256 @@
+{
+  "world": 4,
+  "id": "4-14",
+  "name": "Menara Obsidian Panas",
+  "slingshot_pos": [
+	-10.5,
+	1.2
+  ],
+  "queue": [
+	"seed_blast",
+	"yuzu_bomb",
+	"katana",
+    "heavy"
+  ],
+  "terrain": [
+	{
+	  "pos": [
+		-10.5,
+		0.3
+	  ],
+	  "size": [
+		3,
+		1.5,
+		2.2
+	  ],
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		7.8,
+		0.55
+	  ],
+	  "size": [
+		6.2,
+		1.5,
+		2.2
+	  ],
+	  "style": "stone_wall"
+	},
+	{
+	  "pos": [
+		7.8,
+		4.85
+	  ],
+	  "size": [
+		3.8,
+		1,
+		2
+	  ],
+	  "style": "cliff"
+	}
+  ],
+  "bounce_pads": [
+	{
+	  "pos": [
+		-1.2,
+		0.45
+	  ],
+	  "size": [
+		1.6,
+		0.34,
+		1
+	  ],
+	  "rot": 8,
+	  "power": 18.5
+	}
+  ],
+  "blocks": [
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		5.4,
+		2.07
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		7.8,
+		2.07
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		10.2,
+		2.07
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		6.47,
+		3.02
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		9.13,
+		3.02
+	  ],
+	  "size": [
+		2.6,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		7.05,
+		1.71
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		6.8,
+		6.07
+	  ],
+	  "size": [
+		0.44,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		8.8,
+		6.07
+	  ],
+	  "size": [
+		0.44,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		7.8,
+		6.96
+	  ],
+	  "size": [
+		2.5,
+		0.34,
+		0.9
+	  ]
+	}
+  ],
+  "rock_containers": [
+	{
+	  "pos": [
+		7.8,
+		3.73
+	  ],
+	  "size": [
+		2.6,
+		1,
+		1.2
+	  ],
+	  "style": "box",
+	  "floor_type": "wood",
+	  "rock_count": 12
+	}
+  ],
+  "ropes": [
+	{
+	  "anchor": [
+		5.2,
+		6.8
+	  ],
+	  "length": 1.6,
+	  "payload": "boulder"
+	},
+	{
+	  "anchor": [
+		10.4,
+		6.8
+	  ],
+	  "length": 1.6,
+	  "payload": "tnt"
+	}
+  ],
+  "enemies": [
+	{
+	  "type": "minion",
+	  "pos": [
+		6.15,
+		1.68
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		9,
+		1.68
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		7.8,
+		5.73
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		7.8,
+		7.51
+	  ]
+	}
+  ],
+  "stars": [
+	32000,
+	48000,
+	64000
+  ]
+}

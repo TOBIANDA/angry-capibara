@@ -1,0 +1,247 @@
+{
+  "world": 4,
+  "id": "4-15",
+  "name": "Panglima Kawah Buaya",
+  "slingshot_pos": [
+	-10.5,
+	1.5
+  ],
+  "queue": [
+	"heavy",
+	"yuzu_bomb",
+	"dash",
+	"katana",
+    "mini"
+  ],
+  "terrain": [
+	{
+	  "pos": [
+		-10.5,
+		0.6
+	  ],
+	  "size": [
+		3,
+		1.5,
+		2.2
+	  ],
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		1.2,
+		0.5
+	  ],
+	  "size": [
+		3.2,
+		1.3,
+		2
+	  ],
+	  "style": "cliff"
+	},
+	{
+	  "pos": [
+		8.8,
+		0.6
+	  ],
+	  "size": [
+		6.6,
+		1.5,
+		2.2
+	  ],
+	  "style": "stone_wall"
+	}
+  ],
+  "bounce_pads": [
+	{
+	  "pos": [
+		1.2,
+		1.34
+	  ],
+	  "size": [
+		1.5,
+		0.34,
+		1
+	  ],
+	  "rot": 6,
+	  "power": 18
+	}
+  ],
+  "blocks": [
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		6,
+		2.12
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		8.8,
+		2.12
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		11.6,
+		2.12
+	  ],
+	  "size": [
+		0.48,
+		1.5,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		7.27,
+		3.07
+	  ],
+	  "size": [
+		3,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "stone",
+	  "shape": "box",
+	  "pos": [
+		10.33,
+		3.07
+	  ],
+	  "size": [
+		3,
+		0.36,
+		0.9
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		6.75,
+		1.76
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "tnt",
+	  "shape": "box",
+	  "pos": [
+		10.8,
+		1.76
+	  ],
+	  "size": [
+		0.76,
+		0.76,
+		0.76
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		7.6,
+		3.97
+	  ],
+	  "size": [
+		0.44,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		10,
+		3.97
+	  ],
+	  "size": [
+		0.44,
+		1.4,
+		0.9
+	  ]
+	},
+	{
+	  "type": "wood",
+	  "shape": "box",
+	  "pos": [
+		8.8,
+		4.86
+	  ],
+	  "size": [
+		3,
+		0.34,
+		0.9
+	  ]
+	}
+  ],
+  "ropes": [
+	{
+	  "anchor": [
+		6.8,
+		6.8
+	  ],
+	  "length": 1.6,
+	  "payload": "boulder"
+	},
+	{
+	  "anchor": [
+		10.8,
+		6.8
+	  ],
+	  "length": 1.6,
+	  "payload": "boulder"
+	}
+  ],
+  "enemies": [
+	{
+	  "type": "mini_boss",
+	  "pos": [
+		7.8,
+		1.88
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		9.65,
+		1.73
+	  ]
+	},
+	{
+	  "type": "minion",
+	  "pos": [
+		8.8,
+		3.63
+	  ]
+	}
+  ],
+  "stars": [
+	36000,
+	54000,
+	72000
+  ]
+}
